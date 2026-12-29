@@ -38,6 +38,10 @@
   ```bash
   npx --yes --package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-cli packs
   ```
+- **git 端口不通时的备用压缩包写法**（`npx github:...` 内部走 git 连 `github.com:443`，若网络超时，改用 GitHub codeload 压缩包直连即可，无需 git 协议）：
+  ```bash
+  npx --yes --package=https://codeload.github.com/AlloyPlane/lceda-carrier-mcp/tar.gz/refs/heads/main lceda-carrier-cli packs
+  ```
 - **直接以 `npx` 启动 MCP 服务**（包名与主程序 `bin` 同名 `lceda-carrier-mcp`，会自动启动 `server.mjs`；也可写全 `--package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-mcp`）：
   在 MCP 客户端里把 `command` 写成 `npx`、`args` 写成 `["-y", "github:AlloyPlane/lceda-carrier-mcp"]` 即可（Windows 上个别客户端找不到 `npx` 时，改用 `"command": "cmd"`、`"args": ["/c", "npx", "-y", "github:AlloyPlane/lceda-carrier-mcp"]`）。
   注意：`npx` 第一次拉取 GitHub 仓库时会下载一份缓存副本，其中 `config.local.json` 不可写进缓存目录；路径配置请一律用环境变量（如下表 `LCEDA_PRO_EXE`）或调用参数传入。`npx` 方式同样会把 `packs/`、`block-packs/`、`community-packs/`、`examples/` 一起带下来，内置库开箱可用。

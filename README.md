@@ -31,6 +31,12 @@ AI 只需要写一份 **连线表 JSON**（写清楚用哪些模块/区块、哪
 npx --yes --package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-cli packs
 ```
 
+如果当前网络连 GitHub 的 git 端口（github.com:443）超时（国内偶发，典型表现是 `git clone` 卡死），可用 GitHub 压缩包下载域名的直连写法（不经过 git，走 codeload.github.com）：
+
+```bash
+npx --yes --package=https://codeload.github.com/AlloyPlane/lceda-carrier-mcp/tar.gz/refs/heads/main lceda-carrier-cli packs
+```
+
 离线校验一份连线表（在仓库目录下，或把 `--plan` 换成你自己的 JSON 路径）：
 
 ```bash
@@ -57,6 +63,7 @@ npx --yes --package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-cli valida
 }
 ```
 
+- 如果你的网络连不上 GitHub git 端口导致上面的 `github:` 参数拉取超时，可把 `args` 换成压缩包直连写法：`["-y", "--package=https://codeload.github.com/AlloyPlane/lceda-carrier-mcp/tar.gz/refs/heads/main", "lceda-carrier-mcp"]`。
 - Windows 上如果客户端报“找不到 npx”，改用：`"command": "cmd"`，`"args": ["/c", "npx", "-y", "github:AlloyPlane/lceda-carrier-mcp"]`。
 - `LCEDA_PRO_EXE` 改成你自己电脑上嘉立创EDA专业版主程序 `lceda-pro.exe` 的真实路径；默认也会自动搜索常见安装目录。
 
