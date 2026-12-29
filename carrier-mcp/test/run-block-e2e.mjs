@@ -103,6 +103,7 @@ async function main() {
   record('check_environment 默认指向 4.1.148 且无存活会话被误占', env.exePath.includes('4.1.148') && env.aliveSessions.length === 0, { exePath: env.exePath, aliveSessions: env.aliveSessions });
 
   const plan = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'examples', 'wiring-block-psu-esp32.json'), 'utf8'));
+  plan.projectName = '示例_电源区块混拼_' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
   const neg = (await callTool('build_carrier_pcb', { plan, autoRoute: true })).data;
   const aliveAfterNeg = aliveSessions().length;

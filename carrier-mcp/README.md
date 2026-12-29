@@ -106,9 +106,10 @@
 
 > 随包附带 `AGENT-PROMPT.md`：一份已经写好的中文任务提示词模板，直接连同 MCP 和接线图一起发给别的智能体就能用。
 
-最直观的两份示例（就在 `examples/` 目录）：
+最直观的示例（就在 `examples/` 目录）：
 - `wiring-verified-esp32-only.json`：**针序已核实**模块单独成板，不需要开任何放行开关。
 - `wiring-s3-mpu-pca-bts.json`：4 个卡槽（ESP32 44脚 + MPU6050 + PCA9685 + BTS7960 控制端子）、6 个网络（GND、电源、I2C 两根、电机 PWM 两根），显式放行未核实针序并自动在板子丝印上标注“针序待核 / 顺序待核”。
+- `wiring-block-psu-esp32.json`：**电路区块 + 插排卡槽混拼示例**——AMS1117 电源区块（`blocks`）给 ESP32-S3 排母卡槽（`slots`）供 3.3V 电，`nets` 用对象简写，只连区块对外端口。
 
 完整字段说明：
 
@@ -150,13 +151,17 @@
 3. **按子件脚号（多排母模块包）**：像 ESP32 包有 `A`（上排）和 `B`（下排）两个排母，写脚号必须带子件 key，如 `主控.A.19`、`主控:B.22`（`.` 或 `:` 分隔都支持）。如果多器件包只写 `主控.19` 会报错并提示你补上子件 key。
 4. **引脚纯摆放不连线**：不在 `nets` 里出现的脚就不画导线，但 PCB 上照样有焊盘和丝印，用户以后拿杜邦线自己接（这正是插排很常见的用法）。
 
-### 5.2 两种写网络的方式（二选一或混用）
+### 5.2 写网络的三种方式（推荐前两种）
 
-- 顶层数组式（推荐，按网络归类清楚）：
-  `"nets": [{ "name": "I2C_SDA", "pins": ["主控.IO15", "陀螺仪.SDA"] }]`
-  （`pins` 字段名也可写成 `connect` 或 `endpoints`）
-- 槽位内简写式（按模块归口）：
-  `"slots": [{ "id": "陀螺仪", "pack": "mpu6050-gy521-8p", "wiring": { "SDA": "I2C_SDA", "SCL": "I2C_SCL", "GND": "GND" } }]`
+- **对象简写（最省事，推荐 AI 用）**：直接写 `"网络名": [脚或端口列表]`。
+  ```json
+  "nets": {
+    "3V3": ["电源1.OUT_3V3", "主控.3V3"],
+    "GND": ["电源1.GND", "主控.GND"]
+  }
+  ```
+- **顶层数组式（传统格式，向后兼容）**：`"nets": [{ "name": "I2C_SDA", "pins": ["主控.IO15", "陀螺仪.SDA"] }]`（`pins` 字段名也可写成 `connect` 或 `endpoints`）。
+- 槽位内简写式（按模块归口）：`"slots": [{ "id": "陀螺仪", "pack": "mpu6050-gy521-8p", "wiring": { "SDA": "I2C_SDA", "SCL": "I2C_SCL", "GND": "GND" } }]`
 
 ### 5.3 布局与板框选项（`options` 或单个 `slot` 内）
 
@@ -166,6 +171,32 @@
 - 自定义位号（如 U1、J10）：`"designators": { "MAIN": "J10" }` 或双排的 `"designators": { "A": "J1", "B": "J2" }`。不写默认按 `J1、J2…` 顺序分配。
 - 固定板框尺寸：顶层写 `"boardOutlineMm": { "widthMm": 120, "heightMm": 80 }`（板子内框宽高毫米数）。不写则按焊盘实际范围加 `boardMarginMm` 自动框出。
 - 丝印开关：`options.silk`（总开关，默认 true）、`options.pinLabels`（引脚名小字开关，默认 true）。槽标题取模块包的 `silkTitle`；`pinoutVerified` 为 false 的包自动在槽下方用宋体写上 `silkUnverifiedNote`（如“针序待核”）。
+
+### 5.4 电路区块混拼（`blocks`：把成熟小电路直接焊在主板上）
+
+除了焊排母插座的 `slots`，还可以在顶层写 `blocks` 放电路区块实例（`slots` 和 `blocks` 可以只写一个，也可以混拼，id 不能重名）：
+
+```json
+{
+  "projectName": "电源区块加ESP32混拼",
+  "slots": [{ "id": "主控", "pack": "esp32-s3-devkitc-1-44p" }],
+  "blocks": [{ "id": "电源1", "pack": "ams1117-5v-to-3v3-ind" }],
+  "nets": {
+    "5V_IN": ["电源1.VIN"],
+    "3V3": ["电源1.OUT_3V3", "主控.3V3"],
+    "GND": ["电源1.GND", "主控.GND"]
+  }
+}
+```
+
+工作方式与要点（完整区块包规范见 **`block-packs/SCHEMA.md`**）：
+- **区块包格式**：`kind: "circuit-block"`，里面有 `parts`（每个零件的 `ref` 短代号、`lcsc` 立创编号、`deviceUuid`、`pinCount` 脚数、`offsetMm` 摆放偏移）、`internalNets`（内部本来就连在一起的脚组，如 `["U.3","CIN.1"]`）和 `ports`（对外端口 `{name, type, voltage, maxCurrentA, net 或 pins}`）。`type: "power"` 的端口必须填 `voltage` 和正数 `maxCurrentA`。
+- **只连对外端口**：`nets` 里写 `"电源1.OUT_3V3"`，引擎会自动把该端口背后的整组内部脚（芯片输出脚、散热脚、输出电容等）全部带进这个网络，不用你逐个数脚。
+- **内部回路自动连线**：区块里没被任何对外端口引用、但至少有两个脚连在一起的内部组（例如限流电阻和指示灯中间的线），会自动生成 `NINT_<大写哈希>_<序号>` 网络，在原理图和 PCB 上真实连通。注意：嘉立创 EDA 会把网络名统一规范成大写字母，我们的比对也已做不区分大小写兼容。
+- **自动位号**：按零件 `ref` 首字母定前缀（`R/C/U/L/D/Q/Y` 用该字母，其它字母默认用 `U`），自动递增并避开现有位号。所以**指示灯零件 `ref` 建议写 `DLED`**（分到 `D1`），别写 `LED1`（首字母 `L` 会被当成电感分到 `L1`）。
+- **防电源短路**：同一个内部节点被两个不同名字的外部网络同时引用（例如 `5V` 和 `3V3` 都接 `VIN`）会直接报错拒绝合并，防止短路。
+- **L0/L1 未实测安全门**：区块验证等级不是 `L2-board-tested` / `L3-pilot-batch` 时，默认按“未核实针序”拦截（报错码 `PINOUT_UNVERIFIED`）。必须向用户说明“这是参考电路、未打板实测”并得到同意后，设 `allowUnverifiedPinout: true` 放行；板上对应区块会印 `unverifiedNote`（默认“参考图未实测”）提醒字。返回结果的 `blockSummary` 会列出每个区块实例的位号分配（例如 `{"U":"U1","CIN":"C1","COUT":"C2","R1":"R1","DLED":"D1"}`）。
+- **内置正式区块包**：`ams1117-5v-to-3v3-ind`（AMS1117-3.3 5V转3.3V 带 10uF 输入/输出滤波与 0603 电源指示灯；立创编号、器件 uuid、脚数均已在嘉立创 4.1.148 系统库核对；等级 `L0-reference` 参考图未实测）。`block-packs/_draft/` 下是脚号未核的草稿，不会被加载。
 
 ---
 
@@ -247,8 +278,8 @@
 完整字段说明见 **`packs/SCHEMA.md`**（每个字段的白话含义、必不必填、工具怎么用、哪些情况整包判无效）。贡献流程见 **`community-packs/CONTRIBUTING.md`**。
 
 - **新字段全部可选，旧包一个都不用改**：`packVersion`、`applicableModule`、`datasheetUrl`、`license{hardware, docs}`、`verifiedLevel`、`testEvidence{boardRev, testedAt, reportPath, items}`、`rotationOffset`、`ports[]`。不填不影响现有 7 个包的加载与校验；填了类型不对则整包进 `invalidPackFiles` 并说明原因（宁可拒绝，不静默忽略）。
-- **验证等级推导一句话**：不填 `verifiedLevel` 时由规则层按旧字段推导——`pinoutVerified` 与 `mechanicsVerified` 都为 `true` → `L2-board-tested`，否则 → `L0-reference`；`list_slot_packs` 每个包输出 `verifiedLevel: { level, source: "declared" | "derived", note }`。**推导出来的等级是换算，不是实测**；要声明实测等级须显式写 `verifiedLevel` 并附 `testEvidence`（≥ L2 必填）。
-- **`ports[]` 为集成板电路区块预留**：第一版只做形状校验（端口名重复拒绝、`type: "power"` 缺 `voltage` 或 `maxCurrentA` 报错），**不参与连线**。
+- **验证等级推导一句话（诚实版，不自动冒充实测）**：不填 `verifiedLevel` 的旧卡槽包，即使 `pinoutVerified` 和 `mechanicsVerified` 都为 `true`，也只推导为 `L0-reference` 并标 `source: "derived"`（同时保留 `legacyPinoutVerified` / `legacyMechanicsVerified` 布尔标志供参考）。**推导出来的等级只是换算，不等于实物打板实测**；要声明实测等级（`L2-board-tested` / `L3-pilot-batch`）必须在包 JSON 里显式写 `verifiedLevel` 并附真实 `testEvidence`（实测报告路径、板版本、测试日期、实测项目），否则整包进 `invalidPackFiles`。
+- **卡槽包的 `ports[]` 与电路区块包的区分**：卡槽包（`packs/`）里的可选 `ports[]` 字段目前只做形状校验（端口名重复拒绝、`type: "power"` 缺 `voltage` 或 `maxCurrentA` 报错），不参与插排连线。真正参与集成板连线的是 `block-packs/` 里的**电路区块包**（见 5.4 节）。
 - **`community-packs/` 目录**目前只有说明、模板（`pack-template.json.txt`，故意不用 `.json` 后缀以免被当成真实包加载）与测试报告模板，没有任何真实模块包。工具不会自动扫这个目录；用 `packsDirs` 参数或 `LCEDA_PACKS_DIR` 环境变量指过去即可加载，同名 `id` 覆盖内置包。
 - 轻量自测（不开 EDA）：`node test/light-check.mjs`。
 
@@ -269,15 +300,31 @@
 
 ---
 
-## 9. 怎么打包发给别人 & 怎么跑自测
+## 9. 独立命令行（CLI）、打包分发与自测
 
-- 打包干净压缩包（自动排除 `work/`、`config.local.json`）：
-  在本目录执行 `npm run pack-dist`，会在上一级目录生成 `lceda-carrier-mcp-v1.0.0.zip`。
-  对方解压后只需要把 `mcpServers` 里的 `args` 指到解压目录的 `server.mjs` 即可。
-- 本机端到端自测（会通过真实 MCP stdio 调起服务、跑安全负向测试、真实建一块 4 卡槽测试板并转 PCB 自动布线、再重开工程核对网络与中文丝印）：
-  在本目录执行 `npm test`（或 `node test/run-e2e.mjs`）。测试会新建 `TEST_MCP插排_时间戳` 命名的工程，**不会碰你已打开的工程**。
-- 轻量自测（**不启动嘉立创 EDA**，只走 stdio 调 `tools/list`、`check_environment`、`list_slot_packs`、`validate_wiring_table`，几秒跑完）：
-  `node test/light-check.mjs`。断言 6 个工具名不变、7 个内置包全部有效、`verifiedLevel` 推导正确、两个示例连线表通过。
+### 9.1 不接 MCP 客户端也能用：`cli.mjs`
+
+给只能在终端跑命令的智能体或脚本用（进入本包目录执行，标准输出固定是干净 JSON，退出码 `0` 成功 / `1` 失败）：
+
+| 命令 | 作用 | 常用参数 |
+|---|---|---|
+| `node cli.mjs help` | 打印用法说明（直接 `node cli.mjs` 也行） | 无 |
+| `node cli.mjs packs` | 列出卡槽包和区块包摘要 | `--packs-dir <目录>`、`--block-packs-dir <目录>`（可多次） |
+| `node cli.mjs validate` | 本地校验连线表（含区块展开），**不开嘉立创** | `--plan <文件路径或内联JSON>`（必填）、`--allow-unverified`、`--block-packs-dir` |
+| `node cli.mjs ir` | 输出规范化中间格式 IR（见 `docs/IR-SPEC.md`） | 同 `validate` |
+| `node cli.mjs build` | 真实建板出图（走嘉立创独立无头会话） | `--plan ...`、`--out <截图PNG路径>`、`--exe <lceda-pro.exe路径>`、`--no-route`（不自动布线）、`--keep-session`、`--allow-unverified` |
+
+### 9.2 打包与自测
+
+- **打包干净压缩包**（自动排除 `work/`、`config.local.json`，包含 `cli.mjs`、`block-packs/`、`docs/`）：
+  在本目录执行 `npm run pack-dist`，会在上一级目录生成 `lceda-carrier-mcp-v1.1.0.zip`。
+  对方解压后把 `mcpServers` 里的 `args` 指到解压目录的 `server.mjs` 即可。
+- **轻量自测（不启动嘉立创 EDA，几秒跑完）**：
+  - `npm run test:light`（`node test/light-check.mjs`）：走真实 MCP stdio 验证 7 个工具、3 个 prompts 模板、`nets` 对象简写、7 个内置卡槽包、区块包加载与 31 项字段/安全校验。
+  - 单元与 CLI 测试：`node test/blocks-unit.mjs`、`node test/ir-unit.mjs`、`node test/cli-check.mjs`。
+- **本机端到端自测（真实启动嘉立创，每次只跑一个）**：
+  - `npm test`（`node test/run-e2e.mjs`）：纯插排链路 21 项端到端测试（真实建 4 卡槽测试板、自动布线、重开工程核对焊盘网络与中文丝印），新建 `TEST_MCP插排_时间戳` 工程，不碰用户已有工程。默认用 4.1.148 路径，可用 `LCEDA_PRO_EXE` 指定其它 `lceda-pro.exe`。
+  - `npm run test:block-e2e`（`node test/run-block-e2e.mjs`）：电路区块 + ESP32 混拼端到端测试（负向拦截验证 → 放行出板 → 验证 4 网络 18 焊盘核对与自动布线 → 重开工程验证“参考图未实测”丝印和 `R1-D1` 内部网络连通并截图）。
 
 ---
 

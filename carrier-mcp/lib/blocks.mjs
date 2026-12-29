@@ -520,7 +520,7 @@ export function materializeBlockPlan(rawPlan, blockMap) {
       if (ownerMap.has(gi)) continue;
       const pins = [...group.pins].map((p) => blockInstId + '.' + p);
       if (pins.length < 2) continue;
-      const netName = 'NINT_' + shortHash(blockInstId + '@' + group.key) + '_' + (nintSeq++);
+      const netName = 'NINT_' + shortHash(blockInstId + '@' + group.key).toUpperCase() + '_' + (nintSeq++);
       mergedNets.push({ name: netName, pins, _seen: new Set(pins) });
     }
   }

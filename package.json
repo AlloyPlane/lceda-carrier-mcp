@@ -1,0 +1,10 @@
+{
+  "name": "lceda-carrier-board-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "嘉立创EDA 插排扩展板 / 电路区块集成板项目工作区（含 carrier-mcp 与 lceda-extension）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "node tools/typecheck.mjs"
+  }
+}

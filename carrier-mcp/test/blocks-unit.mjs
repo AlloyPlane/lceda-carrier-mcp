@@ -139,7 +139,7 @@ ok('loadBlockPacks 加载、覆盖、坏包 invalidFiles、内部网络一脚两
 
   const nint = r.plan.nets.find((n) => n.name.startsWith('NINT_'));
   assert.ok(nint, '未对外引用的内部组应生成 NINT_ 网络');
-  assert.ok(/^NINT_[0-9a-f]{8}_\d+$/.test(nint.name), 'NINT 名称应 ASCII 安全: ' + nint.name);
+  assert.ok(/^NINT_[0-9A-F]{8}_\d+$/.test(nint.name), 'NINT 名称应 ASCII 安全: ' + nint.name);
   assert.ok(nint.pins.includes('电源1.U.1') && nint.pins.includes('电源1.CIN.2') && nint.pins.includes('电源1.COUT.2'));
 
   // Port alias should resolve via pinAliases to the same physical pins.

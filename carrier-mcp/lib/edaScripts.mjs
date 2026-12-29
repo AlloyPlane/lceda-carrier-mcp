@@ -234,7 +234,7 @@ export const PCB_BUILD_BODY = [
   '  const pad = pads.find((q) => String(q.getState_PadNumber()) === String(en.pinNumber));',
   '  checkedNets++;',
   '  const gotNet = pad ? (pad.getState_Net ? pad.getState_Net() : null) : null;',
-  '  if (!pad || String(gotNet) !== String(en.net)) mismatches.push({ designator: en.designator, pinNumber: en.pinNumber, expectedNet: en.net, actualNet: gotNet });',
+  '  if (!pad || !gotNet || String(gotNet).toUpperCase() !== String(en.net).toUpperCase()) mismatches.push({ designator: en.designator, pinNumber: en.pinNumber, expectedNet: en.net, actualNet: gotNet });',
   '}',
   'let b64 = null;',
   'if (A.wantScreenshot !== false) {',
