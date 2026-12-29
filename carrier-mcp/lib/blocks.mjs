@@ -7,7 +7,7 @@ import { VERIFIED_LEVELS } from './packs.mjs';
 const PORT_TYPES = ['power', 'signal', 'i2c', 'spi', 'uart', 'gpio', 'analog', 'pwm', 'other'];
 const PORT_DIRECTIONS = ['in', 'out', 'bidirectional'];
 const TESTED_LEVELS = new Set(['L2-board-tested', 'L3-pilot-batch']);
-const DESIGNATOR_LETTERS = new Set(['R', 'C', 'U', 'L', 'D', 'Q', 'Y']);
+const DESIGNATOR_LETTERS = new Set(['R', 'C', 'U', 'L', 'D', 'Q', 'Y', 'J']); // @内部
 const MAX_SILK_NOTE_CHARS = 12;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

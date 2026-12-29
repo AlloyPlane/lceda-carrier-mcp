@@ -1,4 +1,4 @@
-const team = 'D:\\Users\\Dzdwz\\Documents\\LCEDA-Pro\\projects';
+const team = 'C:\\Users\\Public\\Documents\\LCEDA-Pro\\projects'; // @内部 测试工程目录，按需改成你自己电脑的 LCEDA-Pro projects 路径
 let puuid = null, perr = null;
 try {
   puuid = await eda.dmt_Project.createProject('TEST_连线自动化验证', 'TEST_AUTO_ROUTE_' + Date.now().toString().slice(-6), team, undefined, '测试：原理图连线后转PCB并自动布线', 1, 'eprj3');

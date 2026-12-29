@@ -1,7 +1,7 @@
 const cands = [
   ['syslib', '0819f05c4eef4c71ace90d822a990e87'],
-  ['projdir', 'D:\\Users\\Dzdwz\\Documents\\LCEDA-Pro\\projects'],
-  ['libfolder', 'D:\\Users\\Dzdwz\\Documents\\LCEDA-Pro\\libraries\\新建文件夹'],
+  ['projdir', 'C:\\Users\\Public\\Documents\\LCEDA-Pro\\projects'], // @内部 按需改成你自己电脑的 LCEDA-Pro projects 路径
+  ['libfolder', 'C:\\Users\\Public\\Documents\\LCEDA-Pro\\libraries\\新建文件夹'], // @内部 按需改成你自己的库目录
   ['libfolder_rel', '新建文件夹'],
 ];
 const res = [];

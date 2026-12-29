@@ -30,6 +30,18 @@
 
 ## 2. 接入配置（给 AI 客户端 / Agent）
 
+### 2.0 一行命令免 clone 使用（GitHub 公开仓库 `npx` 直跑）
+
+本包已按 MIT 协议开源。装了 Node.js ≥ 18 后，不用手动克隆仓库也能直接运行：
+
+- **跑命令行工具 `cli.mjs`**（查模块包、校验连线表等；把 `build` 换成 `packs` / `validate` 等子命令即可）：
+  ```bash
+  npx --yes --package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-cli packs
+  ```
+- **直接以 `npx` 启动 MCP 服务**（包名与主程序 `bin` 同名 `lceda-carrier-mcp`，会自动启动 `server.mjs`；也可写全 `--package=github:AlloyPlane/lceda-carrier-mcp lceda-carrier-mcp`）：
+  在 MCP 客户端里把 `command` 写成 `npx`、`args` 写成 `["-y", "github:AlloyPlane/lceda-carrier-mcp"]` 即可（Windows 上个别客户端找不到 `npx` 时，改用 `"command": "cmd"`、`"args": ["/c", "npx", "-y", "github:AlloyPlane/lceda-carrier-mcp"]`）。
+  注意：`npx` 第一次拉取 GitHub 仓库时会下载一份缓存副本，其中 `config.local.json` 不可写进缓存目录；路径配置请一律用环境变量（如下表 `LCEDA_PRO_EXE`）或调用参数传入。`npx` 方式同样会把 `packs/`、`block-packs/`、`community-packs/`、`examples/` 一起带下来，内置库开箱可用。
+
 ### 2.1 mcpServers 配置写法
 
 把 `examples/mcp-config.example.json` 抄进你的 MCP 客户端配置文件，把路径改成解压后的真实路径（注意 JSON 里反斜杠要写成 `\\`）：
@@ -193,10 +205,13 @@
 - **区块包格式**：`kind: "circuit-block"`，里面有 `parts`（每个零件的 `ref` 短代号、`lcsc` 立创编号、`deviceUuid`、`pinCount` 脚数、`offsetMm` 摆放偏移）、`internalNets`（内部本来就连在一起的脚组，如 `["U.3","CIN.1"]`）和 `ports`（对外端口 `{name, type, voltage, maxCurrentA, net 或 pins}`）。`type: "power"` 的端口必须填 `voltage` 和正数 `maxCurrentA`。
 - **只连对外端口**：`nets` 里写 `"电源1.OUT_3V3"`，引擎会自动把该端口背后的整组内部脚（芯片输出脚、散热脚、输出电容等）全部带进这个网络，不用你逐个数脚。
 - **内部回路自动连线**：区块里没被任何对外端口引用、但至少有两个脚连在一起的内部组（例如限流电阻和指示灯中间的线），会自动生成 `NINT_<大写哈希>_<序号>` 网络，在原理图和 PCB 上真实连通。注意：嘉立创 EDA 会把网络名统一规范成大写字母，我们的比对也已做不区分大小写兼容。
-- **自动位号**：按零件 `ref` 首字母定前缀（`R/C/U/L/D/Q/Y` 用该字母，其它字母默认用 `U`），自动递增并避开现有位号。所以**指示灯零件 `ref` 建议写 `DLED`**（分到 `D1`），别写 `LED1`（首字母 `L` 会被当成电感分到 `L1`）。
+- **自动位号**：按零件 `ref` 首字母定前缀（`R/C/U/L/D/Q/Y/J` 用该字母，其它字母默认用 `U`），自动递增并避开现有位号。所以**指示灯零件 `ref` 建议写 `DLED`**（分到 `D1`），别写 `LED1`（首字母 `L` 会被当成电感分到 `L1`）；**接线端子 `ref` 建议以 `J` 开头**（如 `JIN`、`JOUT`、`JUSB`，分到 `J1`、`J2`、`J3`）。
 - **防电源短路**：同一个内部节点被两个不同名字的外部网络同时引用（例如 `5V` 和 `3V3` 都接 `VIN`）会直接报错拒绝合并，防止短路。
 - **L0/L1 未实测安全门**：区块验证等级不是 `L2-board-tested` / `L3-pilot-batch` 时，默认按“未核实针序”拦截（报错码 `PINOUT_UNVERIFIED`）。必须向用户说明“这是参考电路、未打板实测”并得到同意后，设 `allowUnverifiedPinout: true` 放行；板上对应区块会印 `unverifiedNote`（默认“参考图未实测”）提醒字。返回结果的 `blockSummary` 会列出每个区块实例的位号分配（例如 `{"U":"U1","CIN":"C1","COUT":"C2","R1":"R1","DLED":"D1"}`）。
-- **内置正式区块包**：`ams1117-5v-to-3v3-ind`（AMS1117-3.3 5V转3.3V 带 10uF 输入/输出滤波与 0603 电源指示灯；立创编号、器件 uuid、脚数均已在嘉立创 4.1.148 系统库核对；等级 `L0-reference` 参考图未实测）。`block-packs/_draft/` 下是脚号未核的草稿，不会被加载。
+- **内置正式区块包**（立创编号、器件 uuid、脚数均已在嘉立创 4.1.148 系统库核对；等级均为 `L0-reference` 参考图未实测）：
+  - `ams1117-5v-to-3v3-ind`：AMS1117-3.3 5V转3.3V，带 10uF 输入/输出滤波与 0603 电源指示灯。
+  - `lm2596-5v-buck-charger`：LM2596S-5.0 直流降压 5V/2.5A 电源充电模块（外部直流建议 8~16V 进，J1 螺丝端子输入、J2 螺丝端子 5V 输出、J3 USB-A 母座带 DCP 充电识别、红色电源指示灯；含输入 470uF+100nF、33uH/5.5A 屏蔽电感、SS56 续流二极管、220uF 输出电容；等级 `L0-reference`，电源线建议按 1A 以上电流规则加粗后再打板）。
+  - `block-packs/_draft/` 下是脚号未核的草稿，不会被加载。
 
 ---
 
@@ -335,3 +350,11 @@ MCP 负责“把连线表准确变成有铜线连接的 PCB”，以下事情仍
 - **检查 DRC 与铜皮间距线宽**：自动布线后跑一遍嘉立创 DRC（设计规则检查，检查线宽、间距、短路等是否合规），电流较大的电源网络（如 5V）手动加粗或铺铜。
 - **供电电压匹配**：确认各模块供电电压一致（例如 3.3V 逻辑脚不要误接 5V 信号），必要时外接电源在模块侧独立供电并共地（GND 连在一起）。
 - **卡槽方向**：确认排母/端子座在 PCB 上的正反面（顶层/底层）、插拔方向与外壳空间不冲突。
+
+---
+
+## 11. 开源许可
+
+本仓库代码以 **MIT License** 开源（见仓库根目录 [`LICENSE`](../LICENSE)）：允许自由使用、修改、商用和再分发，只需保留版权与许可声明。
+
+免责声明：本工具生成的电路设计（尤其是标注 `L0-reference` / `参考图未实测` 的电路区块）基于公开参考电路与器件库自动拼装，不保证直接打板即可稳定工作。下单打样或通电前，请务必自行核对器件方向、极性、线宽、散热与电气安全；因使用本工具输出而造成的直接或间接损失，作者不承担责任。

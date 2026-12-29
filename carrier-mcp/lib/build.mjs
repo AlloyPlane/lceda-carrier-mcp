@@ -3,7 +3,20 @@ import path from 'node:path';
 import { PKG_ROOT, findProjectsDir, getDefaultSysLib } from './bridge.mjs';
 import { loadPacks, signalsOfPack, deriveVerifiedLevel } from './packs.mjs';
 import { validateWiringTable, computeLayout } from './wiring.mjs';
-import { SCH_BUILD_BODY, PCB_BUILD_BODY } from './edaScripts.mjs';
+import { SCH_BUILD_BODY, PCB_BUILD_BODY, PING_EDA_BODY } from './edaScripts.mjs';
+
+async function waitSessionBridgeReady(bridge, sid) { // @内部 等待无头会话的 eda 扩展通信桥就绪，避免长脚本被丢弃
+  let lastErr = '';
+  for (let i = 0; i < 15; i++) {
+    try {
+      const pong = await bridge.invoke({ sessionId: sid, scriptBody: PING_EDA_BODY, args: {}, timeoutMs: 15000 });
+      if (pong && (pong.ok || pong.sys)) return true;
+      lastErr = 'pong=' + JSON.stringify(pong).slice(0, 120);
+    } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  throw new Error('EDA 会话通信桥预热超时: ' + lastErr);
+}
 
 export function parsePlanArg(a) {
   if (a.plan) {
@@ -108,7 +121,7 @@ export async function buildCarrierPcb(a, bridge) {
     } else if (opts.isolatedSession !== false) {
       sid = await bridge.openSession({ headless: opts.headless !== false });
       ownedSession = true;
-      await new Promise((r) => setTimeout(r, 1500));
+      await waitSessionBridgeReady(bridge, sid);
     } else {
       sid = await bridge.resolveSession({ preferTitle: friendly });
     }

@@ -1,0 +1,148 @@
+{
+  "kind": "circuit-block",
+  "id": "lm2596-5v-buck-charger",
+  "name": "LM2596S-5.0 直流降压5V电源/充电模块（螺丝端子+USB-A+指示灯）",
+  "silkTitle": "LM2596-5V",
+  "description": "LM2596S-5.0 固定5V降压电路：外部直流 8~16V（标称12V）输入→5V/2.5A 稳压输出，带输入 2P 螺丝端子、输出 2P 螺丝端子、USB-A 母座（D+/D- 短接做 DCP 充电识别）和 5V 红色指示灯。拓扑与 LM2596 数据手册第1页固定输出典型电路一致（输入 470uF/50V 低ESR电解+100nF高频旁路，33uH/5.5A 磁胶屏蔽电感，续流二极管 SS56 5A/60V 肖特基，输出 220uF/35V ESR约0.1Ω 铝电解，FB 接电感后输出端，ON/OFF 接地常开）。器件编号与脚序已在嘉立创4.1.148系统库核对；未打板实测（L0-reference），不可直接当作已验证产品下单。",
+  "verifiedLevel": "L0-reference",
+  "lcscVerified": true,
+  "unverifiedNote": "参考图未实测",
+  "sizeMm": [72, 50],
+  "footprintNotes": "JIN(1脚=DC正极输入,2脚=GND)、JOUT(1脚=5V正输出,2脚=GND)；JUSB为USB-A 90度弯插母座(1=VCC,2=D-,3=D+,4=GND,5/6=外壳GND)，插口朝板上方边缘；LM2596的TO-263-5封装第6脚为散热背板(内部GND)。",
+  "parts": [
+    {
+      "ref": "U",
+      "partDesc": "LM2596S-5.0/NOPB 固定5V降压芯片 TO-263-5（1=VIN,2=Output开关端,3=GND,4=FB,5=ON/OFF接地常开,6=散热背板GND）",
+      "lcsc": "C116713",
+      "deviceUuid": "273911ae8dc241db95928de332ae251e",
+      "pinCount": 6,
+      "offsetMm": [-11, 0],
+      "sizeMm": [20, 13],
+      "labelSide": "bottom",
+      "labelOffsetMm": 5
+    },
+    {
+      "ref": "JIN",
+      "partDesc": "KF301-5.0-2P 蓝色螺丝接线端子 5mm间距 2P（输入：1脚=直流正极，2脚=GND负极）",
+      "lcsc": "C474881",
+      "deviceUuid": "41ddecaaf01b4c1aa92ec4bfe22149b7",
+      "pinCount": 2,
+      "offsetMm": [-28, 2],
+      "sizeMm": [12, 10],
+      "labelSide": "top",
+      "labelOffsetMm": 5.5
+    },
+    {
+      "ref": "JOUT",
+      "partDesc": "KF301-5.0-2P 蓝色螺丝接线端子 5mm间距 2P（5V输出：1脚=5V正极，2脚=GND负极）",
+      "lcsc": "C474881",
+      "deviceUuid": "41ddecaaf01b4c1aa92ec4bfe22149b7",
+      "pinCount": 2,
+      "offsetMm": [32, 6],
+      "sizeMm": [12, 10],
+      "labelSide": "top",
+      "labelOffsetMm": 5.5
+    },
+    {
+      "ref": "JUSB",
+      "partDesc": "USB-AF-90-WJ USB-A 2.0 弯插90度母座（1=VCC 5V,2=D-,3=D+,4=GND,5/6=外壳GND；厂家标称额定电流1.5A）",
+      "lcsc": "C53207141",
+      "deviceUuid": "72601cba5c544e3ca73060c8e40f8b8a",
+      "pinCount": 6,
+      "offsetMm": [24, -16],
+      "sizeMm": [17, 19],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4
+    },
+    {
+      "ref": "CIN",
+      "partDesc": "470uF 50V 输入铝电解/聚合物电容 10x16mm 低ESR高纹波（1脚=正极接VIN，2脚=负极接GND）",
+      "lcsc": "C48970409",
+      "deviceUuid": "5f842cd25db641d0ba3794ea2883c435",
+      "pinCount": 2,
+      "offsetMm": [-27, 15],
+      "sizeMm": [11.5, 11.5],
+      "labelSide": "bottom",
+      "labelOffsetMm": 6
+    },
+    {
+      "ref": "CIN_HF",
+      "partDesc": "100nF(0.1uF) 50V 0805 贴片陶瓷电容（输入高频去耦，紧贴VIN与GND）",
+      "lcsc": "C138340",
+      "deviceUuid": "0304e5b4ca604354909c6d389557e6fa",
+      "pinCount": 2,
+      "offsetMm": [-18, 11],
+      "sizeMm": [4.5, 4],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "L1",
+      "partDesc": "AGA1040330MTB 33uH 功率电感 额定5.5A 饱和5.7A 磁胶屏蔽（1脚接开关节点SW，2脚接5V输出）",
+      "lcsc": "C54570617",
+      "deviceUuid": "7c9e6b5411b141d285e9eb5a3c28adea",
+      "pinCount": 2,
+      "offsetMm": [12, 6],
+      "sizeMm": [13, 12],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "DFW",
+      "partDesc": "SS56 肖特基续流二极管 5A 60V SMA（1脚K阴极接SW开关节点，2脚A阳极接GND）",
+      "lcsc": "C55125883",
+      "deviceUuid": "8a34bd81994e4374b52dcfb0c2e6ec1e",
+      "pinCount": 2,
+      "offsetMm": [3.5, -4],
+      "sizeMm": [7, 4.5],
+      "labelSide": "top",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "COUT",
+      "partDesc": "220uF 35V 输出铝电解电容 ESR约100mΩ(0.1Ω)（1脚=正极接5V输出，2脚=负极接GND）",
+      "lcsc": "C49332886",
+      "deviceUuid": "dd9df8b87a574f40bf823232b501971e",
+      "pinCount": 2,
+      "offsetMm": [29, 19],
+      "sizeMm": [8, 8],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "R1",
+      "partDesc": "1kΩ ±1% 0805 指示灯限流电阻（1脚接5V输出，2脚接LED正极）",
+      "lcsc": "C17513",
+      "deviceUuid": "bb42a40a4c514c729b3c2928e464ad80",
+      "pinCount": 2,
+      "offsetMm": [3, 22],
+      "sizeMm": [4.5, 4],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "DLED",
+      "partDesc": "XL-1608SURC-06 红色LED指示灯 0603（1脚K负极接GND，2脚A正极接限流电阻）",
+      "lcsc": "C965799",
+      "deviceUuid": "522b742b8a174d0d839a231cbfc2c535",
+      "pinCount": 2,
+      "offsetMm": [10, 22],
+      "sizeMm": [4, 4],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    }
+  ],
+  "internalNets": [
+    { "name": "IN_NODE", "pins": ["U.1", "CIN.1", "CIN_HF.1", "JIN.1"] },
+    { "name": "SW_NODE", "pins": ["U.2", "DFW.1", "L1.1"] },
+    { "name": "OUT_NODE", "pins": ["U.4", "L1.2", "COUT.1", "R1.1", "JOUT.1", "JUSB.1"] },
+    { "name": "GND_NODE", "pins": ["U.3", "U.5", "U.6", "CIN.2", "CIN_HF.2", "DFW.2", "COUT.2", "DLED.1", "JIN.2", "JOUT.2", "JUSB.4", "JUSB.5", "JUSB.6"] },
+    { "name": "LED_NODE", "pins": ["R1.2", "DLED.2"] },
+    { "name": "USB_DCP_NODE", "pins": ["JUSB.2", "JUSB.3"] }
+  ],
+  "ports": [
+    { "name": "DC_IN", "type": "power", "direction": "in", "voltage": 12, "maxCurrentA": 2.5, "net": "IN_NODE" },
+    { "name": "5V_OUT", "type": "power", "direction": "out", "voltage": 5, "maxCurrentA": 2.5, "net": "OUT_NODE" },
+    { "name": "GND", "type": "power", "direction": "bidirectional", "voltage": 0, "maxCurrentA": 2.5, "net": "GND_NODE" }
+  ]
+}

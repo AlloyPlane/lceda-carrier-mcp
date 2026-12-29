@@ -14,6 +14,10 @@ lceda-carrier-mcp-v*.zip
 # 体积较大的 3D STEP 导出文件（可由工程重新导出）
 *.step
 
+# 本地 EDA 探针缓存（会话 ID 与嘉立创系统库 SQLite 缓存副本）
+tools/eda/session.txt
+tools/eda/0819f05c4eef4c71ace90d822a990e87
+
 # 系统与编辑器杂项
 Thumbs.db
 desktop.ini

@@ -13,7 +13,7 @@ if (!out.pmDevices || out.pmDevices.length < 6) {
   } catch (e) { out.pm2Err = e.message; }
 }
 // create scratch project in headless session
-const team = 'D:\\Users\\Dzdwz\\Documents\\LCEDA-Pro\\projects';
+const team = 'C:\\Users\\Public\\Documents\\LCEDA-Pro\\projects'; // @内部 临时核对工程目录，按需改成你自己电脑的 LCEDA-Pro projects 路径
 const puuid = await eda.dmt_Project.createProject('TMP_模块脚号核对', 'TMP_PINCHECK_' + Date.now().toString().slice(-6), team, undefined, '临时核对', 1, 'eprj3');
 await eda.dmt_Project.openProject(puuid);
 await new Promise((r) => setTimeout(r, 2500));

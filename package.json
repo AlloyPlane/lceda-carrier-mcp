@@ -1,10 +1,36 @@
 {
-  "name": "lceda-carrier-board-workspace",
-  "version": "1.0.0",
-  "private": true,
-  "description": "嘉立创EDA 插排扩展板 / 电路区块集成板项目工作区（含 carrier-mcp 与 lceda-extension）",
+  "name": "lceda-carrier-mcp",
+  "version": "1.1.0",
+  "description": "嘉立创EDA专业版 插排扩展板 / 电路区块集成板 自动生成 MCP 服务与 CLI（纯 Node.js 零外部依赖，支持原理图+PCB+自动布线+逐焊盘核对）",
   "type": "module",
+  "main": "carrier-mcp/server.mjs",
+  "bin": {
+    "lceda-carrier-mcp": "./carrier-mcp/server.mjs",
+    "lceda-carrier-cli": "./carrier-mcp/cli.mjs"
+  },
+  "files": [
+    "carrier-mcp/server.mjs",
+    "carrier-mcp/cli.mjs",
+    "carrier-mcp/lib/",
+    "carrier-mcp/packs/",
+    "carrier-mcp/block-packs/",
+    "carrier-mcp/community-packs/",
+    "carrier-mcp/examples/",
+    "carrier-mcp/README.md",
+    "carrier-mcp/AGENT-PROMPT.md",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "typecheck": "node tools/typecheck.mjs"
-  }
+    "typecheck": "node tools/typecheck.mjs",
+    "test:light": "node carrier-mcp/test/light-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlloyPlane/lceda-carrier-mcp.git"
+  },
+  "license": "MIT"
 }
