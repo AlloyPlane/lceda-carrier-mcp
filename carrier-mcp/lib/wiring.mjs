@@ -1,4 +1,6 @@
 import { pinCountOfInstance, signalsOfPack } from './packs.mjs';
+import { computeLayoutChecks } from './layoutRules.mjs';
+import { computeElectricalChecks } from './electricalRules.mjs';
 
 export const MIL_PER_MM = 39.37007874015748;
 export const MM_PER_MIL = 1 / MIL_PER_MM;
@@ -109,7 +111,7 @@ function toPackMap(packMap) {
   return new Map();
 }
 
-export function validateWiringTable(rawPlan, rawPackMap) {
+export function validateWiringTable(rawPlan, rawPackMap) { // @接口
   const packMap = toPackMap(rawPackMap);
   const p = normalizeWiringPlan(rawPlan);
   const errors = [];
@@ -119,7 +121,7 @@ export function validateWiringTable(rawPlan, rawPackMap) {
   const pinOwner = new Map(); // pinKey -> netName
 
   if (!p || typeof p !== 'object' || Array.isArray(p)) {
-    return { ok: false, errors: ['连线表必须是 JSON 对象'], warnings: [], issues: [], summary: {}, normalizedPlan: p };
+    return { ok: false, errors: ['连线表必须是 JSON 对象'], warnings: [], layoutChecks: [], electricalChecks: [], issues: [], summary: {}, normalizedPlan: p };
   }
   if (!p.projectName || typeof p.projectName !== 'string') {
     const msg = '缺少必填字段 projectName（工程名，字符串）';
@@ -130,7 +132,7 @@ export function validateWiringTable(rawPlan, rawPackMap) {
     const msg = 'slots 必须是非空数组（至少放一个卡槽）';
     errors.push(msg);
     issues.push({ path: 'slots', code: 'EMPTY_SLOTS', message: msg });
-    return { ok: false, errors, warnings, issues, summary: {}, normalizedPlan: p };
+    return { ok: false, errors, warnings, layoutChecks: [], electricalChecks: [], issues, summary: {}, normalizedPlan: p };
   }
 
   const opts = {
@@ -141,6 +143,8 @@ export function validateWiringTable(rawPlan, rawPackMap) {
     isolatedSession: true,
     keepSessionOpen: false,
     headless: true,
+    portCheck: true,
+    electricalCheck: true,
     ...(p.options || {})
   };
 
@@ -312,7 +316,29 @@ export function validateWiringTable(rawPlan, rawPackMap) {
     resolvedNets: [...resolvedNets.entries()].map(([name, pins]) => ({ name, pins })),
     normalizedPlan: p
   };
-  return { ok: errors.length === 0, errors, warnings, issues, summary, resolved, normalizedPlan: p };
+  let layoutChecks = [];
+  if (slotResolved.length && opts.portCheck !== false) {
+    try {
+      const layout = computeLayout(p, slotResolved, opts);
+      const lc = computeLayoutChecks(p, slotResolved, layout, opts);
+      layoutChecks = Array.isArray(lc.layoutChecks) ? lc.layoutChecks : [];
+      if (Array.isArray(lc.warnings)) warnings.push(...lc.warnings);
+    } catch {
+      layoutChecks = [];
+    }
+  }
+  // Electrical cross-check (voltage / current budget / input window / LDO heating). Reminders only; never touches ok/errors.
+  let electricalChecks = [];
+  if (slotResolved.length) {
+    try {
+      const ec = computeElectricalChecks(p, slotResolved, resolved.resolvedNets, opts);
+      electricalChecks = Array.isArray(ec.electricalChecks) ? ec.electricalChecks : [];
+      if (Array.isArray(ec.warnings)) warnings.push(...ec.warnings);
+    } catch {
+      electricalChecks = [];
+    }
+  }
+  return { ok: errors.length === 0, errors, warnings, layoutChecks, electricalChecks, issues, summary, resolved, normalizedPlan: p };
 }
 
 // Compute board placement in mm (origin top-left of board interior, y grows downward)
@@ -382,11 +408,14 @@ export function computeLayout(plan, slotResolved, opts) {
         silkTitle: entryTitle(it.entry),
         isSlotFirstInstance: false,
         slotTitleXMil: slotCenterX * MIL_PER_MM,
-        slotTitleYMil: -titleTopMm * MIL_PER_MM,
+        slotTitleYMil: -(titleTopMm + Number(ii.inst.titleExtraGapMm || opts.titleExtraGapMm || 0)) * MIL_PER_MM,
         unverifiedNoteXMil: slotCenterX * MIL_PER_MM,
-        unverifiedNoteYMil: -noteBottomMm * MIL_PER_MM,
+        unverifiedNoteYMil: -(noteBottomMm + Number(ii.inst.unverifiedNoteExtraOffsetMm || opts.unverifiedNoteExtraOffsetMm || 0)) * MIL_PER_MM,
         unverifiedNote: pack.pinoutVerified === false ? (pack.silkUnverifiedNote || '针序待核') : null,
         labelSide: ii.inst.labelSide || 'top',
+        bodyOutlineMm: ii.inst.bodyOutlineMm || null,
+        sizeMm: ii.inst.sizeMm || null,
+        extraSilkTexts: ii.inst.extraSilkTexts || null,
         targetXMil: tx * MIL_PER_MM,
         targetYMil: -ty * MIL_PER_MM,
         targetCenterMm: [round2(tx), round2(ty)],

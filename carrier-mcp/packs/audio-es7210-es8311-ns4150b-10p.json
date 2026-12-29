@@ -1,28 +1,60 @@
 {
   "id": "audio-es7210-es8311-ns4150b-10p",
-  "name": "音频卡槽：ES7210+ES8311+NS4150B（AEC CODEC 模块转换器，暂定 1×10 排母）",
+  "name": "音频卡槽：ES7210+ES8311+NS4150B（AEC 三芯片模块 10P 排母）",
   "category": "audio_slot",
-  "description": "转换器卡槽暂定规格：脚数 1×10 与信号顺序均未核实。默认禁止摆放，须确认实物孔数后显式放行。丝印用硬件芯片名。",
+  "description": "插 ES7210+ES8311+NS4150B AEC 三芯片音频转换器模块的单排 10P 排母。针序按用户提供的 GND,VCC,EN,SDA,SCL,MCK,BCK,DO,WS,DI（焊盘 1→10）。喇叭功率线留在模块本体端子上不进插排。",
   "pinoutVerified": false,
-  "mechanicsVerified": false,
-  "pinoutNote": "排针脚序网上查不到，只能按脚号接；必须实物照片核对",
-  "mechanicsNote": "1×10 排母孔数与间距为暂定值，待用户实物照片确认",
+  "mechanicsVerified": true,
+  "pinoutNote": "针序由用户 2026-12-29 提供：GND,VCC,EN,SDA,SCL,MCK,BCK,DO,WS,DI（对应焊盘 1→10）；未附实物丝印照片复核，接线前确认 1 脚在 GND 端",
+  "mechanicsNote": "10P 脚数与针序由用户实物报出确认；使用 2.54mm 单排 10P 排母封装",
   "silkTitle": "ES7210+ES8311+NS4150B",
-  "silkUnverifiedNote": "孔数待核",
-  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 1×10（暂定孔数）" },
+  "silkUnverifiedNote": "针序待核",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 1×10 单排"
+  },
   "instances": [
     {
       "subKey": "MAIN",
-      "label": "暂定 10P 排母",
+      "label": "10P 排母",
       "lcsc": "C56435384",
       "deviceUuid": "66c1ec3293bf4baa860ae598ce3a7cbf",
       "footprintName": "HDR-TH_10P-P2.54-V-F",
       "pinCount": 10,
       "pinPitchMm": 2.54,
-      "sizeMm": [29, 6],
-      "relCenterMm": [14.5, 5],
+      "sizeMm": [
+        29,
+        6
+      ],
+      "relCenterMm": [
+        14.5,
+        5
+      ],
       "labelSide": "bottom",
-      "pinMap": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null }
+      "pinMap": {
+        "1": "GND",
+        "2": "VCC",
+        "3": "EN",
+        "4": "SDA",
+        "5": "SCL",
+        "6": "MCK",
+        "7": "BCK",
+        "8": "DO",
+        "9": "WS",
+        "10": "DI"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          40,
+          25
+        ],
+        "offsetMm": [
+          0,
+          10.5
+        ],
+        "note": "模块本体占位提醒外丝印框（顶层丝印层闭合矩形，插接时提示各自区域别互相侵犯；非焊盘定位框）"
+      }
     }
   ]
 }

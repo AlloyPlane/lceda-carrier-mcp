@@ -1,0 +1,83 @@
+{
+  "id": "audio-ics43434-max98357-10p",
+  "name": "音频卡槽：ICS43434+MAX98357（麦克风+功放二合一 8P 排母）",
+  "category": "audio_slot",
+  "description": "插 ICS43434+MAX98357 二合一音频模块（本体 24.5×13.6mm，排针在 24.5mm 长侧）。实物为 8P（纠正原暂定 10P）。针脚按用户实物丝印 VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD 并确认 SD 在左，故焊盘 1→8（从左到右）为 SD,SCK,WS,DIN,BCLK,LRCLK,GND,VCC。",
+  "pinoutVerified": true,
+  "mechanicsVerified": true,
+  "pinoutNote": "2026-12-29 用户实物丝印照片（VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD）并确认 SD 在左：从左到右焊盘1→8 为 SD,SCK,WS,DIN,BCLK,LRCLK,GND,VCC",
+  "mechanicsNote": "本体 24.5×13.6mm、排针沿 24.5mm 长侧、实物 8P 由用户 2026-12-29 提供（原暂定 10P 作废）",
+  "silkTitle": "ICS43434+MAX98357",
+  "silkUnverifiedNote": "孔数待核",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 1×8 单排"
+  },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "8P 排母",
+      "lcsc": "C2833314",
+      "deviceUuid": "0e38e28db54642f09a548036253a4f8e",
+      "footprintName": "HDR-TH_8P-P2.54-V-F",
+      "pinCount": 8,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        24,
+        6
+      ],
+      "relCenterMm": [
+        12,
+        5
+      ],
+      "labelSide": "bottom",
+      "pinMap": {
+        "1": "SD",
+        "2": "SCK",
+        "3": "WS",
+        "4": "DIN",
+        "5": "BCLK",
+        "6": "LRCLK",
+        "7": "GND",
+        "8": "VCC"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          24.5,
+          13.6
+        ],
+        "offsetMm": [
+          0,
+          4.8
+        ],
+        "note": "模块本体占位提醒外丝印框（24.5×13.6mm，排针在 24.5mm 长侧、中心距框边约 2mm）"
+      },
+      "labelOffsetMm": 7.5,
+      "titleExtraGapMm": 0.6,
+      "extraSilkTexts": [
+        {
+          "text": "外形24.5x13.6mm",
+          "dxMm": 0,
+          "dyMm": 8,
+          "fontSize": 68,
+          "lineWidth": 8
+        },
+        {
+          "text": "领域27.5x16.6mm",
+          "dxMm": 0,
+          "dyMm": 16.4,
+          "fontSize": 72,
+          "lineWidth": 8
+        },
+        {
+          "text": "8P P2.54 跨17.78mm",
+          "dxMm": 0,
+          "dyMm": 20.4,
+          "fontSize": 72,
+          "lineWidth": 8
+        }
+      ]
+    }
+  ]
+}

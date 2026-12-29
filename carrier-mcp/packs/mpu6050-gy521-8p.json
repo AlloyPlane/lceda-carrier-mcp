@@ -8,7 +8,11 @@
   "pinoutNote": "网查 GY-521 常见顺序 VCC,GND,SCL,SDA,XDA,XCL,AD0,INT；未按实物丝印照片核实",
   "silkTitle": "MPU6050",
   "silkUnverifiedNote": "针序待核",
-  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 8P 单排" },
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 8P 单排"
+  },
   "instances": [
     {
       "subKey": "MAIN",
@@ -18,8 +22,14 @@
       "footprintName": "HDR-TH_8P-P2.54-V-F",
       "pinCount": 8,
       "pinPitchMm": 2.54,
-      "sizeMm": [24, 6],
-      "relCenterMm": [12, 5],
+      "sizeMm": [
+        24,
+        6
+      ],
+      "relCenterMm": [
+        12,
+        5
+      ],
       "labelSide": "bottom",
       "pinMap": {
         "1": "VCC",
@@ -30,6 +40,17 @@
         "6": "XCL",
         "7": "AD0",
         "8": "INT"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          22,
+          18
+        ],
+        "offsetMm": [
+          0,
+          7
+        ],
+        "note": "模块本体占位提醒外丝印框（顶层丝印层闭合矩形，插接时提示各自区域别互相侵犯；非焊盘定位框）"
       }
     }
   ]

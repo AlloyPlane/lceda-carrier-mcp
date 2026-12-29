@@ -7,8 +7,17 @@
   "mechanicsVerified": true,
   "pinoutNote": "依据乐鑫官方 ESP32-S3-DevKitC-1 v1.1 用户指南 J1/J3 排针表；pinMap 键为排母焊盘号/脚号（pad 1 在左），GND 写全称",
   "silkTitle": "ESP32-S3",
-  "mechanical": { "pitchMm": 2.54, "rows": 2, "rowSpacingMm": 22.86, "type": "排母 2.54mm 22P 单排 ×2" },
-  "pinAliases": { "3.3V": "3V3", "5V_IN": "5V", "EN": "RST" },
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 2,
+    "rowSpacingMm": 22.86,
+    "type": "排母 2.54mm 22P 单排 ×2"
+  },
+  "pinAliases": {
+    "3.3V": "3V3",
+    "5V_IN": "5V",
+    "EN": "RST"
+  },
   "instances": [
     {
       "subKey": "A",
@@ -18,8 +27,14 @@
       "footprintName": "HDR-TH_22P-P2.54-V-F",
       "pinCount": 22,
       "pinPitchMm": 2.54,
-      "sizeMm": [58, 6],
-      "relCenterMm": [29, 5],
+      "sizeMm": [
+        58,
+        6
+      ],
+      "relCenterMm": [
+        29,
+        5
+      ],
       "labelSide": "top",
       "labelOffsetMm": 3.4,
       "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..22",
@@ -46,6 +61,17 @@
         "20": "RST",
         "21": "3V3",
         "22": "3V3"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          68,
+          28.86
+        ],
+        "offsetMm": [
+          5,
+          -11.43
+        ],
+        "note": "细框=外形线：本体58×28.86mm（含两排排母，排距22.86mm）+ 3V3侧外延10mm蓝牙天线区（3V3在A排21/22脚右端），左边缘不动、框中心右移5mm；粗框=警戒线自动四边外扩1.5mm（71×31.86mm），框内为模块领域范围。只挂在A实例上，B实例不重复画框。"
       }
     },
     {
@@ -56,8 +82,14 @@
       "footprintName": "HDR-TH_22P-P2.54-V-F",
       "pinCount": 22,
       "pinPitchMm": 2.54,
-      "sizeMm": [58, 6],
-      "relCenterMm": [29, 27.86],
+      "sizeMm": [
+        58,
+        6
+      ],
+      "relCenterMm": [
+        29,
+        27.86
+      ],
       "labelSide": "bottom",
       "labelOffsetMm": 3.4,
       "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..22",

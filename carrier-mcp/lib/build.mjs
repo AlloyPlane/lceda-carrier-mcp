@@ -65,7 +65,7 @@ export async function buildCarrierPcb(a, bridge) {
   const { byId } = loadPacks(extraDirs);
   const v = validateWiringTable(plan, byId);
   if (!v.ok) {
-    return { ok: false, stage: 'validate', errors: v.errors, warnings: v.warnings, issues: v.issues || [], summary: v.summary, hint: '连线表未通过校验，未对嘉立创EDA做任何修改。请按 issues 的 path/code/options/hint 只改出错字段后重试（最多3轮），或先调 list_slot_packs / list_block_packs 核对货架。' };
+    return { ok: false, stage: 'validate', errors: v.errors, warnings: v.warnings, layoutChecks: v.layoutChecks || [], electricalChecks: v.electricalChecks || [], issues: v.issues || [], summary: v.summary, hint: '连线表未通过校验，未对嘉立创EDA做任何修改。请按 issues 的 path/code/options/hint 只改出错字段后重试（最多3轮），或先调 list_slot_packs / list_block_packs 核对货架。' };
   }
   const { opts, slotResolved } = v.resolved;
   const projectsDir = findProjectsDir(a.projectsDir || plan.projectsDir);
@@ -149,7 +149,10 @@ export async function buildCarrierPcb(a, bridge) {
         fixedBoardMm: fixedBoard,
         silk: opts.silk !== false,
         autoRoute: opts.autoRoute !== false,
-        wantScreenshot: opts.screenshot !== false
+        wantScreenshot: opts.screenshot !== false,
+        guardMarginMm: opts.guardMarginMm !== undefined ? Number(opts.guardMarginMm) : 1.5,
+        frameAllFromSizeMm: opts.frameAllFromSizeMm === true,
+        showBoardSizeSilk: opts.showBoardSizeSilk !== false
       },
       timeoutMs: 420000
     });
@@ -200,9 +203,11 @@ export async function buildCarrierPcb(a, bridge) {
       screenshotPath,
       boardOutlineMil: pcbRes.outline,
       warnings,
+      layoutChecks: v.layoutChecks || [],
+      electricalChecks: v.electricalChecks || [],
       summary: v.summary,
       howToOpen: '人工查看：在嘉立创EDA专业版里通过 文件→打开→工程 选择 ' + (projectFile || projectDir || '对应工程目录') + '。AI/脚本重开并继续调用 API：lceda-pro.exe open --path "' + (projectFile || '') + '" --headless true（拿到 sessionId 后用 invoke / run_eda_js；不要对未打开该工程的会话直接调 openProject(旧工程uuid)，实测会返回 false 并导致随后 openDocument 挂起超时）',
-      note: '连线网络已逐个焊盘核对；未核实针序的卡槽已用丝印注明 针序待核。下单前请检查 DRC 与大电流走线（大电流线不在本插排上）'
+      note: '连线网络已逐个焊盘核对；未核实针序的卡槽已用丝印注明 针序待核。下单前请检查 DRC 与大电流走线（大电流线不在本插排上）' + ((v.layoutChecks && v.layoutChecks.length) ? '；注意：warnings 中有 ' + v.layoutChecks.length + ' 条端口净空/布局几何提醒（详见 layoutChecks），请人工核对插口朝向、板边距离与元件间距后再下单' : '') + ((v.electricalChecks && v.electricalChecks.length) ? '；注意：warnings 中有 ' + v.electricalChecks.length + ' 条电气核算提醒（详见 electricalChecks），请人工核对电压匹配、电流预算与稳压器散热后再下单' : '')
     };
   } finally {
     if (ownedSession && sid && !opts.keepSessionOpen) {

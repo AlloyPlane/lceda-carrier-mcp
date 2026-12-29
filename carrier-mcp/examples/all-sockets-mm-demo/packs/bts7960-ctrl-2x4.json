@@ -1,0 +1,81 @@
+{
+  "id": "bts7960-ctrl-2x4",
+  "name": "BTS7960 控制信号卡槽（2×4 一体插拔端子，仅控制线）",
+  "category": "driver_control_socket",
+  "description": "KVCH-5.08-2×4P 一体插拔式端子针座（口朝上），只接 BTS7960 的 8 根控制线。B+/B-/M+/M- 大电流线永远留在模块端子上，不进来。",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "信号名顺序来自网查 1..8 定义 + 封装交叉脚号推得，未按实物丝印照片核实；转换器排母侧接线必须同步此表",
+  "mechanical": {
+    "pitchMm": 5.08,
+    "rows": 2,
+    "type": "一体插拔端子针座 KF2EDGKVCH-5.08-2*4P（2×4，ZC 口朝上）"
+  },
+  "silkTitle": "BTS7960-CTRL",
+  "silkUnverifiedNote": "针序待核",
+  "forbiddenSignals": [
+    "B+",
+    "B-",
+    "M+",
+    "M-"
+  ],
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "2×4 控制端子座",
+      "lcsc": "C2975001",
+      "deviceUuid": "85f86fbacaa049d8a00be619cccdafcb",
+      "footprintName": "CONN-TH_8P-P5.08_KEFA_KF2EDGKVCH-5.08-2X4P",
+      "pinCount": 8,
+      "pinPitchMm": 5.08,
+      "sizeMm": [
+        26,
+        22
+      ],
+      "relCenterMm": [
+        13,
+        12
+      ],
+      "labelSide": "top",
+      "labelOffsetMm": 16,
+      "padLayoutNote": "焊盘号交叉排列（实测）：下排从左到右 = 1/3/5/7，上排从左到右 = 2/4/6/8。pinMap 键是脚号不是从左到右序号：即 pad1=RPWM(下排左1)、pad2=LPWM(上排左1)…依此类推。原理图脚号 n 对应焊盘 n（已实测验证）。",
+      "pinMap": {
+        "1": "RPWM",
+        "2": "LPWM",
+        "3": "R_EN",
+        "4": "L_EN",
+        "5": "R_IS",
+        "6": "L_IS",
+        "7": "VCC",
+        "8": "GND"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          26,
+          22
+        ],
+        "offsetMm": [
+          0,
+          0
+        ]
+      },
+      "titleExtraGapMm": 11,
+      "extraSilkTexts": [
+        {
+          "text": "8脚 P5.08 跨35.56mm",
+          "dxMm": 0,
+          "dyMm": 29.5,
+          "fontSize": 76,
+          "lineWidth": 8
+        },
+        {
+          "text": "外形26x22mm",
+          "dxMm": 0,
+          "dyMm": 34.5,
+          "fontSize": 80,
+          "lineWidth": 9
+        }
+      ]
+    }
+  ]
+}

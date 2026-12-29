@@ -115,3 +115,54 @@
 - 第三组任一新字段类型不对
 - `verifiedLevel` 不在枚举内，或 ≥ L2 却没有 `testEvidence`
 - `ports` 不是数组、端口缺 `name`、端口名重复、`type`/`direction` 不在枚举内、`power` 类型缺 `voltage` 或 `maxCurrentA`
+
+
+---
+
+## 第四组：PCB 外形线、警戒线（领域范围）与丝印标注（工具已读取）
+
+> 代码出处：`lib/wiring.mjs`（透传字段）与 `lib/edaScripts.mjs` 的 `PCB_BUILD_BODY`（真正画线/写字）。
+> 以下字段全部**可选**，不填就完全按旧行为生成，不影响老包。
+
+### 两道框是什么（一句话白话）
+
+- **外形线（细框）**：线宽 6 mil 的细矩形，画模块本体外轮廓，插模块时一眼看清本体占地。
+- **警戒线（粗框）**：线宽 12 mil 的粗矩形，把外形线**上下左右四边各向外扩 `guardMarginMm` 毫米**（默认 **1.5mm**，在连线表 `options.guardMarginMm` 里改；设为 `0` 则不画警戒线）。粗框围出的范围就是**模块独占的“领域范围”**，提醒摆相邻模块时互不侵犯。
+
+### 实例级字段（写在 `instances[]` 元素里）
+
+| 字段 | 类型与默认值 | 方向 / 单位（重要） | 工具怎么用 |
+|---|---|---|---|
+| `bodyOutlineMm` | 对象 `{ sizeMm: [宽mm, 高mm], offsetMm: [dx, dy], note?: 字符串 }`，缺省不画 | `offsetMm[0]` 向右为正；**`offsetMm[1]` 向上为正**（`-11.43` 表示往下 11.43mm）。单位 mm，基准是**该实例焊盘排的中心**。 | 画细框（线宽 6mil）+ 粗警戒线（线宽 12mil，四边各外扩 `guardMarginMm`）。**多排排母（如 ESP32 两排）只在第一个实例（如 A）写 `bodyOutlineMm`，第二个实例写 `"bodyOutlineMm": null` 或不写**，否则同一个框会画两遍。 |
+| `extraSilkTexts` | 数组，每项 `{ text, dxMm?, dyMm?, font?, fontSize?, lineWidth?, rot? }` | `dxMm` 向右为正，**`dyMm` 向上为正**（正数往框上方放，负数往焊盘/下方放）；相对**该实例焊盘排中心**。 | 在顶层丝印层（layer 3）追加自定义文字，适合写 mm 尺寸（如 `"外形24.5x13.6mm"`）。默认：`font: "宋体"`（**支持中文**）、`fontSize: 80`（单位 **mil**，1mm≈39.37mil，80mil≈2mm 字高）、`lineWidth: 8`（mil）、`rot: 0`。同坐标同文字会自动去重。**写中文不要改 font 为 `"default"`**（默认英文字体不含中文字形会缺字）。 |
+| `labelSide` | `"top"` 或 `"bottom"`，默认 `"top"` | `top` = 焊盘上方，`bottom` = 焊盘下方 | 引脚名小字（如 `VCC`/`SDA`）印在这排焊盘哪一侧。单排默认 44mil 字号。 |
+| `labelOffsetMm` | 数字，默认 `3.5` | 毫米，离焊盘中心的垂直距离 | 引脚名小字离焊盘越远数字越大；框画得高、脚名被框压住时调大（如 `7.5`~`8.5`）。 |
+| `titleExtraGapMm` | 数字，默认 `0` | 毫米，**注意方向：正数往下（朝焊盘方向）移**，负数往上移开 | 调整卡槽大标题（`silkTitle`）位置。 |
+| `unverifiedNoteExtraOffsetMm` | 数字，默认 `0` | 毫米，**正数往下移，负数往上移** | 调整“针序待核”提示文字的位置，避免跟自定义尺寸标注重叠。 |
+
+### 连线表 `plan.options` 相关开关
+
+| 字段 | 默认值 | 作用 |
+|---|---|---|
+| `guardMarginMm` | `1.5` | 警戒线相对外形线四边外扩多少 mm；`0` 表示不画警戒线。板顶说明文字默认按 1.5mm 描述，改了 `guardMarginMm` 后板顶那句固定说明不会自动变数字。 |
+| `frameAllFromSizeMm` | `false` | 设为 `true` 时，没写 `bodyOutlineMm` 的实例也会按 `sizeMm`（排母封装盒尺寸）画外形框+警戒线。注意多实例包没写 `bodyOutlineMm` 的那一排也会各画一个框，正式模块本体尺寸以实测后写 `bodyOutlineMm` 为准。 |
+| `showBoardSizeSilk` | `true` | 在板框外自动印“板框尺寸 W x H mm”和“细框=外形线 粗框=警戒线…”两行中文说明。 |
+
+### 最小示例：给 8P 模块写本体框 + mm 标注
+
+假设 8P 排母焊盘中心为基准，模块本体 24.5mm（宽）×13.6mm（高），排针靠近本体下边缘 2mm（本体中心比焊盘中心高 4.8mm），脚名印在焊盘下方：
+
+```json
+{
+  "labelSide": "bottom",
+  "labelOffsetMm": 7.5,
+  "titleExtraGapMm": 0.6,
+  "bodyOutlineMm": { "sizeMm": [24.5, 13.6], "offsetMm": [0, 4.8] },
+  "extraSilkTexts": [
+    { "text": "外形24.5x13.6mm", "dxMm": 0, "dyMm": 8.0, "fontSize": 68, "lineWidth": 8 },
+    { "text": "领域27.5x16.6mm", "dxMm": 0, "dyMm": 16.4, "fontSize": 72, "lineWidth": 8 }
+  ]
+}
+```
+
+算给你看为什么位置不会打架：外形框下边缘在 `4.8 - 13.6/2 = -2.0mm`（焊盘下方 2mm），上边缘在 `4.8 + 6.8 = 11.6mm`；警戒线四边各再扩 1.5mm，顶部到 `13.1mm`、总尺寸 `27.5×16.6mm`。“外形”字放在 `dyMm=8`（框内上部），“领域”字放在 `dyMm=16.4`（警戒线顶 13.1mm 之上），脚名在焊盘下方 `7.5mm` 处，互不遮挡。

@@ -1,0 +1,55 @@
+{
+  "id": "mpu6050-gy521-6p",
+  "name": "MPU6050 模块插座（6P 排母：VCC,GND,SDA,SCL,AD0,INT）",
+  "category": "sensor_socket",
+  "description": "6P 2.54mm 单排排母插 6 针版 MPU6050 加速度/陀螺仪模块（无 XDA/XCL 脚）。针序按用户提供的 VCC,GND,SDA,SCL,AD0,INT，与 8 针版（mpu6050-gy521-8p）针数和顺序均不同，不可混插。",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "针序由用户 2026-12-29 提供：VCC,GND,SDA,SCL,AD0,INT（对应焊盘 1→6）；未附实物丝印照片复核，接线前确认 1 脚在 VCC 端",
+  "silkTitle": "MPU6050",
+  "silkUnverifiedNote": "针序待核",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 6P 单排"
+  },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "6P 排母",
+      "lcsc": "C40877",
+      "deviceUuid": "ab1895ae0bab4bdab903edaafc647c59",
+      "footprintName": "HDR-TH_6P-P2.54-V-F",
+      "pinCount": 6,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        18,
+        6
+      ],
+      "relCenterMm": [
+        9,
+        5
+      ],
+      "labelSide": "bottom",
+      "pinMap": {
+        "1": "VCC",
+        "2": "GND",
+        "3": "SDA",
+        "4": "SCL",
+        "5": "AD0",
+        "6": "INT"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          22,
+          18
+        ],
+        "offsetMm": [
+          0,
+          7
+        ],
+        "note": "模块本体占位提醒外丝印框（顶层丝印层闭合矩形，插接时提示各自区域别互相侵犯；非焊盘定位框）"
+      }
+    }
+  ]
+}

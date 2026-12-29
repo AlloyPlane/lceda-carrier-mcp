@@ -1,0 +1,161 @@
+{
+  "id": "esp32-s3-devkitc-1-44p",
+  "name": "ESP32-S3 DevKitC-1 44脚开发板插座（22P排母×2）",
+  "category": "mcu_socket",
+  "description": "两只 22P 单排排母，间距 22.86mm，对应乐鑫官方 ESP32-S3-DevKitC-1 v1.1 两侧排针（J1 上排、J2 下排）。仅适用官方针序，第三方改版需核照片。",
+  "pinoutVerified": true,
+  "mechanicsVerified": true,
+  "pinoutNote": "依据乐鑫官方 ESP32-S3-DevKitC-1 v1.1 用户指南 J1/J3 排针表；pinMap 键为排母焊盘号/脚号（pad 1 在左），GND 写全称",
+  "silkTitle": "ESP32-S3",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 2,
+    "rowSpacingMm": 22.86,
+    "type": "排母 2.54mm 22P 单排 ×2"
+  },
+  "pinAliases": {
+    "3.3V": "3V3",
+    "5V_IN": "5V",
+    "EN": "RST"
+  },
+  "instances": [
+    {
+      "subKey": "A",
+      "label": "上排 J1（22P 排母）",
+      "lcsc": "C56435446",
+      "deviceUuid": "bf11668af1944ff2a5dc0d239580fe12",
+      "footprintName": "HDR-TH_22P-P2.54-V-F",
+      "pinCount": 22,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        58,
+        6
+      ],
+      "relCenterMm": [
+        29,
+        5
+      ],
+      "labelSide": "top",
+      "labelOffsetMm": 8.5,
+      "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..22",
+      "pinMap": {
+        "1": "GND",
+        "2": "5V",
+        "3": "IO14",
+        "4": "IO13",
+        "5": "IO12",
+        "6": "IO11",
+        "7": "IO10",
+        "8": "IO9",
+        "9": "IO46",
+        "10": "IO3",
+        "11": "IO8",
+        "12": "IO18",
+        "13": "IO17",
+        "14": "IO16",
+        "15": "IO15",
+        "16": "IO7",
+        "17": "IO6",
+        "18": "IO5",
+        "19": "IO4",
+        "20": "RST",
+        "21": "3V3",
+        "22": "3V3"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          68,
+          28.86
+        ],
+        "offsetMm": [
+          5,
+          -11.43
+        ]
+      },
+      "titleExtraGapMm": 10,
+      "extraSilkTexts": [
+        {
+          "text": "本体58x28.86mm",
+          "dxMm": -3,
+          "dyMm": -9.2,
+          "fontSize": 76,
+          "lineWidth": 8
+        },
+        {
+          "text": "排距22.86 跨53.34mm",
+          "dxMm": -3,
+          "dyMm": -13.4,
+          "fontSize": 76,
+          "lineWidth": 8
+        },
+        {
+          "text": "领域71x31.86mm",
+          "dxMm": -3,
+          "dyMm": -17.6,
+          "fontSize": 76,
+          "lineWidth": 8
+        },
+        {
+          "text": "蓝牙",
+          "dxMm": 34,
+          "dyMm": -9.5,
+          "fontSize": 80,
+          "lineWidth": 9
+        },
+        {
+          "text": "+10mm",
+          "dxMm": 34,
+          "dyMm": -13.5,
+          "fontSize": 60,
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "subKey": "B",
+      "label": "下排 J2（22P 排母）",
+      "lcsc": "C56435446",
+      "deviceUuid": "bf11668af1944ff2a5dc0d239580fe12",
+      "footprintName": "HDR-TH_22P-P2.54-V-F",
+      "pinCount": 22,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        58,
+        6
+      ],
+      "relCenterMm": [
+        29,
+        27.86
+      ],
+      "labelSide": "bottom",
+      "labelOffsetMm": 8.5,
+      "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..22",
+      "pinMap": {
+        "1": "GND",
+        "2": "GND",
+        "3": "IO19",
+        "4": "IO20",
+        "5": "IO21",
+        "6": "IO47",
+        "7": "IO48",
+        "8": "IO45",
+        "9": "IO0",
+        "10": "IO35",
+        "11": "IO36",
+        "12": "IO37",
+        "13": "IO38",
+        "14": "IO39",
+        "15": "IO40",
+        "16": "IO41",
+        "17": "IO42",
+        "18": "IO2",
+        "19": "IO1",
+        "20": "RX",
+        "21": "TX",
+        "22": "GND"
+      },
+      "bodyOutlineMm": null,
+      "extraSilkTexts": []
+    }
+  ]
+}

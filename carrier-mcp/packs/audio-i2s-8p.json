@@ -1,0 +1,36 @@
+{
+  "id": "audio-i2s-8p",
+  "name": "8P 音频模块插座（VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD）",
+  "category": "audio_socket",
+  "description": "8P 2.54mm 单排排母插 8 针音频模块（含 I2S 信号：LRCLK/BCLK/DIN 及 WS/SCK/SD）。针序按用户提供的 VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD（焊盘 1→8）。具体芯片型号用户未说明，待确认后可补充进 name/description。注意丝印中 LRCLK 与 WS、BCLK 与 SCK 在 I2S 协议里通常是同类型时钟信号，接线前请核对模块实际电路。",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "针序由用户 2026-12-29 提供：VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD（对应焊盘 1→8）；未附实物丝印照片复核，接线前确认 1 脚在 VCC 端",
+  "silkTitle": "I2S-AUDIO",
+  "silkUnverifiedNote": "针序待核",
+  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 8P 单排" },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "8P 排母",
+      "lcsc": "C2833314",
+      "deviceUuid": "0e38e28db54642f09a548036253a4f8e",
+      "footprintName": "HDR-TH_8P-P2.54-V-F",
+      "pinCount": 8,
+      "pinPitchMm": 2.54,
+      "sizeMm": [24, 6],
+      "relCenterMm": [12, 5],
+      "labelSide": "bottom",
+      "pinMap": {
+        "1": "VCC",
+        "2": "GND",
+        "3": "LRCLK",
+        "4": "BCLK",
+        "5": "DIN",
+        "6": "WS",
+        "7": "SCK",
+        "8": "SD"
+      }
+    }
+  ]
+}

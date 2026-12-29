@@ -1,0 +1,82 @@
+{
+  "id": "mpu6050-gy521-8p",
+  "name": "MPU6050 / GY-521 模块插座（8P 排母）",
+  "category": "sensor_socket",
+  "description": "8P 2.54mm 单排排母插 GY-521 加速度/陀螺仪模块。孔数与间距确定，各脚信号顺序为网查常见排法，尚未用实物丝印照片核实。",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "网查 GY-521 常见顺序 VCC,GND,SCL,SDA,XDA,XCL,AD0,INT；未按实物丝印照片核实",
+  "silkTitle": "MPU6050",
+  "silkUnverifiedNote": "针序待核",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 8P 单排"
+  },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "8P 排母",
+      "lcsc": "C2833314",
+      "deviceUuid": "0e38e28db54642f09a548036253a4f8e",
+      "footprintName": "HDR-TH_8P-P2.54-V-F",
+      "pinCount": 8,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        24,
+        6
+      ],
+      "relCenterMm": [
+        12,
+        5
+      ],
+      "labelSide": "bottom",
+      "pinMap": {
+        "1": "VCC",
+        "2": "GND",
+        "3": "SCL",
+        "4": "SDA",
+        "5": "XDA",
+        "6": "XCL",
+        "7": "AD0",
+        "8": "INT"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          22,
+          18
+        ],
+        "offsetMm": [
+          0,
+          7
+        ],
+        "note": "模块本体占位提醒外丝印框（顶层丝印层闭合矩形，插接时提示各自区域别互相侵犯；非焊盘定位框）"
+      },
+      "labelOffsetMm": 8,
+      "unverifiedNoteExtraOffsetMm": 9,
+      "extraSilkTexts": [
+        {
+          "text": "外形22x18mm",
+          "dxMm": 0,
+          "dyMm": 9.6,
+          "fontSize": 80,
+          "lineWidth": 9
+        },
+        {
+          "text": "领域25x21mm",
+          "dxMm": 0,
+          "dyMm": 13.6,
+          "fontSize": 80,
+          "lineWidth": 9
+        },
+        {
+          "text": "8P P2.54 跨17.78mm",
+          "dxMm": 0,
+          "dyMm": 21.7,
+          "fontSize": 76,
+          "lineWidth": 8
+        }
+      ]
+    }
+  ]
+}

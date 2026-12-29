@@ -2,14 +2,18 @@
   "id": "pca9685-16ch-servo",
   "name": "PCA9685 16路舵机驱动板 控制侧插座（6P 排母）",
   "category": "servo_socket",
-  "description": "插 PCA9685 控制侧单排 6P（参考 Adafruit 6 针排布，国产板排布可能不同）。16 路舵机 3×16 大电流/信号口留在模块本体上不进插排。",
+  "description": "插 PCA9685 控制侧单排 6P（针序按用户提供的 V+,VCC,SDA,SCL,OE,GND，非 Adafruit 参考顺序）。16 路舵机 3×16 大电流/信号口留在模块本体上不进插排。",
   "pinoutVerified": false,
   "mechanicsVerified": true,
-  "pinoutNote": "参考 Adafruit 官方 6 针 GND,VCC,SCL,SDA,OE,V+；国产板可能为 VCC,GND 或其他顺序，且 6P 控制卡槽为暂定规格，必须实物照片确认",
+  "pinoutNote": "针序由用户 2026-12-29 提供：V+,VCC,SDA,SCL,OE,GND（对应焊盘 1→6）。注意 1 脚 V+ 为舵机电源(5-6V)、2 脚 VCC 为逻辑电平(3.3/5V)，接反或混接会烧板；未附实物丝印照片复核，接线前确认 1 脚方向",
   "mechanicsNote": "控制侧单排 6P 为用户插排采用的暂定规格",
   "silkTitle": "PCA9685",
   "silkUnverifiedNote": "顺序待核",
-  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 6P 单排（控制侧）" },
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 6P 单排（控制侧）"
+  },
   "instances": [
     {
       "subKey": "MAIN",
@@ -19,16 +23,33 @@
       "footprintName": "HDR-TH_6P-P2.54-V-F",
       "pinCount": 6,
       "pinPitchMm": 2.54,
-      "sizeMm": [18, 6],
-      "relCenterMm": [9, 5],
+      "sizeMm": [
+        18,
+        6
+      ],
+      "relCenterMm": [
+        9,
+        5
+      ],
       "labelSide": "bottom",
       "pinMap": {
-        "1": "GND",
+        "1": "V+",
         "2": "VCC",
-        "3": "SCL",
-        "4": "SDA",
+        "3": "SDA",
+        "4": "SCL",
         "5": "OE",
-        "6": "V+"
+        "6": "GND"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          27,
+          24
+        ],
+        "offsetMm": [
+          0,
+          10
+        ],
+        "note": "模块本体占位提醒外丝印框（顶层丝印层闭合矩形，插接时提示各自区域别互相侵犯；非焊盘定位框）"
       }
     }
   ]

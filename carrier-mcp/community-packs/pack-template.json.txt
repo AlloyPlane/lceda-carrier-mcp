@@ -34,18 +34,21 @@
     {
       "subKey": "MAIN",
       "label": "4P 排母",
-      "lcsc": "C2833314",
-      "deviceUuid": "0e38e28db54642f09a548036253a4f8e",
+      "lcsc": "C2718488",
+      "_comment_lcsc": "C2718488 是 2.54mm 1x4P 直插排母（HDR-F_2.54_1x4P），勿与 8P 的 C2833314 混用；换别的针数请先核对 LCSC 编号与封装脚数",
       "footprintName": "HDR-TH_4P-P2.54-V-F",
       "pinCount": 4,
       "pinPitchMm": 2.54,
       "sizeMm": [14, 6],
       "relCenterMm": [7, 5],
       "labelSide": "bottom",
-      "labelOffsetMm": 3.5,
+      "labelOffsetMm": 6.5,
+      "_comment_bodyOutlineMm": "可选：画模块本体细外形框+外扩1.5mm粗警戒线（领域范围）。sizeMm=模块本体宽x高mm，offsetMm=[向右偏移,向上偏移]mm（相对本排焊盘中心）。多排排母只在 instances[0] 写，第二个实例写 null。没量过本体真实尺寸前先删掉此字段，别瞎填。",
+      "bodyOutlineMm": { "sizeMm": [14, 16], "offsetMm": [0, 4] },
       "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..4",
       "_comment_pinMap": "键是 PCB 焊盘号字符串（不是从左到右序号）；值 null 表示该脚只能按脚号引用",
-      "pinMap": { "1": "VCC", "2": "GND", "3": "SDA", "4": "SCL" }
+      "pinMap": { "1": "VCC", "2": "GND", "3": "SDA", "4": "SCL" },
+      "_comment_extraSilkTexts": "可选：额外丝印文字数组，如 [{\"text\":\"外形14x16mm\",\"dxMm\":0,\"dyMm\":10,\"fontSize\":76,\"lineWidth\":8}]。dxMm向右正、dyMm向上正；fontSize/lineWidth单位mil；中文必须用默认宋体，别改成 default。"
     }
   ]
 }

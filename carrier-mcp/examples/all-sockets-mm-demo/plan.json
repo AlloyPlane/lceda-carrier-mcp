@@ -1,0 +1,99 @@
+{
+  "projectName": "AllSlotsMmDemo",
+  "description": "全部 10 个卡槽模块包同板展示：细框=外形线，粗框=警戒线(外扩1.5mm为领域范围)，mm 尺寸标注。仅作尺寸与占地展示。",
+  "slots": [
+    {
+      "id": "ESP32S3",
+      "pack": "esp32-s3-devkitc-1-44p",
+      "originMm": [
+        23,
+        55
+      ]
+    },
+    {
+      "id": "BTS7960_HDR",
+      "pack": "bts7960-2x4-header",
+      "originMm": [
+        113,
+        55
+      ]
+    },
+    {
+      "id": "BTS7960_508",
+      "pack": "bts7960-ctrl-2x4",
+      "originMm": [
+        172,
+        47
+      ]
+    },
+    {
+      "id": "I2S8P",
+      "pack": "audio-i2s-8p",
+      "originMm": [
+        243,
+        55
+      ]
+    },
+    {
+      "id": "MPU6P",
+      "pack": "mpu6050-gy521-6p",
+      "originMm": [
+        51,
+        162
+      ]
+    },
+    {
+      "id": "MPU8P",
+      "pack": "mpu6050-gy521-8p",
+      "originMm": [
+        123,
+        162
+      ]
+    },
+    {
+      "id": "PCA9685",
+      "pack": "pca9685-16ch-servo",
+      "originMm": [
+        201,
+        162
+      ]
+    },
+    {
+      "id": "AUDIO3CHIP",
+      "pack": "audio-es7210-es8311-ns4150b-10p",
+      "originMm": [
+        50.5,
+        245
+      ]
+    },
+    {
+      "id": "AUDIO10A",
+      "pack": "audio-ics43434-max98357-10p",
+      "originMm": [
+        148,
+        245
+      ]
+    },
+    {
+      "id": "AUDIO10B",
+      "pack": "audio-es8311-ns4150b-10p",
+      "originMm": [
+        235.5,
+        245
+      ]
+    }
+  ],
+  "nets": [],
+  "options": {
+    "allowUnverifiedPinout": true,
+    "allowProvisionalMechanics": true,
+    "autoRoute": false,
+    "silk": true,
+    "isolatedSession": true,
+    "headless": false,
+    "keepSessionOpen": true,
+    "boardMarginMm": 38,
+    "guardMarginMm": 1.5,
+    "showBoardSizeSilk": true
+  }
+}
