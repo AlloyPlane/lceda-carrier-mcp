@@ -1,0 +1,51 @@
+{
+  "_comment": "模块包模板。复制为 <pack-id>.json 后修改；提交前删除所有 _ 开头的注释字段（工具会忽略它们，但包文件应保持干净）。字段说明见 packs/SCHEMA.md。",
+  "id": "my-module-4p",
+  "_comment_id": "唯一 id，小写字母/数字/连字符；连线表 slots[].pack 用它引用",
+  "name": "我的模块 4P 插座（模板）",
+  "packVersion": "0.1.0",
+  "applicableModule": "适用实物模块名与版本，如 某品牌 XX 模块 v2",
+  "description": "一句话说明这个卡槽插什么、有哪些注意事项。",
+  "datasheetUrl": "https://example.com/datasheet-or-pinout-page",
+  "license": { "hardware": "CERN-OHL-W", "docs": "CC BY-SA" },
+  "_comment_verifiedLevel": "四选一：L0-reference / L1-simulated / L2-board-tested / L3-pilot-batch。不填则由 pinoutVerified+mechanicsVerified 推导（两者 true→L2，否则 L0）。填 L2/L3 必须同时填 testEvidence。",
+  "verifiedLevel": "L0-reference",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "针序来源说明；未对着实物丝印照片逐脚核对前保持 false",
+  "mechanicsNote": "孔数/脚距来源说明",
+  "silkTitle": "MY-MODULE",
+  "silkUnverifiedNote": "针序待核",
+  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 4P" },
+  "pinAliases": { "VDD": "VCC" },
+  "forbiddenSignals": [],
+  "_comment_ports": "为集成板区块预留，第一版只校验形状、不参与连线。不需要就整段删掉。",
+  "ports": [
+    { "name": "VCC", "type": "power", "direction": "in", "voltage": "3.3V", "maxCurrentA": 0.5, "notes": "power 类型必填 voltage 与 maxCurrentA" },
+    { "name": "SDA", "type": "i2c", "direction": "bidirectional", "pullup": false },
+    { "name": "SCL", "type": "i2c", "direction": "bidirectional", "pullup": false },
+    { "name": "GND", "type": "power", "direction": "in", "voltage": 0, "maxCurrentA": 1 }
+  ],
+  "_comment_rotationOffset": "贴片旋转修正预留；数字=全包统一角度，对象=按封装族。第一版只校验形状，不参与生成。",
+  "rotationOffset": 0,
+  "_comment_testEvidence": "verifiedLevel ≥ L2 时必填，否则整包无效。",
+  "testEvidence": { "boardRev": "A", "testedAt": "2026-01-01", "reportPath": "community-packs/my-module-4p-test-report.md", "items": ["电源电压", "核心功能"] },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "4P 排母",
+      "lcsc": "C2833314",
+      "deviceUuid": "0e38e28db54642f09a548036253a4f8e",
+      "footprintName": "HDR-TH_4P-P2.54-V-F",
+      "pinCount": 4,
+      "pinPitchMm": 2.54,
+      "sizeMm": [14, 6],
+      "relCenterMm": [7, 5],
+      "labelSide": "bottom",
+      "labelOffsetMm": 3.5,
+      "padLayoutNote": "脚号 pad 1 在左（x 小的一端），从左到右 1..4",
+      "_comment_pinMap": "键是 PCB 焊盘号字符串（不是从左到右序号）；值 null 表示该脚只能按脚号引用",
+      "pinMap": { "1": "VCC", "2": "GND", "3": "SDA", "4": "SCL" }
+    }
+  ]
+}

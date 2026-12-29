@@ -1,0 +1,58 @@
+{
+  "id": "mpu6050-gy521-8p",
+  "name": "MPU6050 / GY-521 模块插座",
+  "socket": {
+    "type": "排母 2.54mm",
+    "rows": 1,
+    "pins_per_row": 8,
+    "pitch_mm": 2.54
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "各厂不同：常见15x20或25.4x15.2；插座与身子尺寸无关，摆板时按实物留空位"
+  },
+  "pins_common_order": [
+    "VCC",
+    "GND",
+    "SCL",
+    "SDA",
+    "XDA",
+    "XCL",
+    "AD0",
+    "INT"
+  ],
+  "pins_usage": {
+    "minimal": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA"
+    ],
+    "note": "AD0悬空/接地=地址0x68；INT可选中断"
+  },
+  "keepout": {
+    "body_outline": true,
+    "note": "按实物尺寸留空位，固定孔可选"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "openjumper/elecfans 引脚定义交叉核对",
+    "pending": "用户实物丝印核对引脚顺序（顺序错插会烧模块）"
+  },
+  "carrier_silk_pinmap_2026_12_29": {
+    "padNumber_to_name_1_to_8": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA",
+      "XDA",
+      "XCL",
+      "AD0",
+      "INT"
+    ],
+    "status": "未核实（网上GY-521通用顺序，丝印已注明 针序待照片核）",
+    "source": "野火MPU6050文档/多篇CSDN·博客园 GY-521 引脚定义（8P：VCC GND SCL SDA XDA XCL AD0 INT）",
+    "note": "只表示每个焊盘号对应的名字假设；用户实物丝印照片核对后才可用于连线"
+  }
+}

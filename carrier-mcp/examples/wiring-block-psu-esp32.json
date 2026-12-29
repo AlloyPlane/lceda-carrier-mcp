@@ -1,0 +1,21 @@
+{
+  "projectName": "示例_电源区块加ESP32混拼_L0未实测",
+  "description": "电路区块（AMS1117-3.3 带指示灯电源，L0参考图未实测）+ 插排卡槽（ESP32-S3 44P 排母，针序已核）混拼示例。外部5V从电源区块VIN进入，由区块OUT_3V3给主控3V3供电；主控5V脚故意不接，避免外部3.3V与开发板自带USB稳压同时供电冲突。区块内部R1与指示灯DLED之间的限流回路自动成为内部网络，无需手接。因电源区块为L0未实测，正式调用前必须向用户说明风险并经同意设 allowUnverifiedPinout:true，板上自动印“参考图未实测”丝印。",
+  "options": {
+    "autoRoute": true,
+    "silk": true,
+    "isolatedSession": true,
+    "headless": true
+  },
+  "slots": [
+    { "id": "主控", "pack": "esp32-s3-devkitc-1-44p" }
+  ],
+  "blocks": [
+    { "id": "电源1", "pack": "ams1117-5v-to-3v3-ind" }
+  ],
+  "nets": {
+    "5V_IN": ["电源1.VIN"],
+    "3V3": ["电源1.OUT_3V3", "主控.3V3"],
+    "GND": ["电源1.GND", "主控.GND"]
+  }
+}

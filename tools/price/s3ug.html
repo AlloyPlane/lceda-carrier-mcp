@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-6GCDQQ87G0"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-6GCDQQ87G0');
+        </script><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-S3-DevKitC-1 v1.1 - ESP32-S3 -  &mdash; esp-dev-kits latest 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../en/latest/esp32/_static/pygments.css?v=fa44fd50" />
+      <link rel="stylesheet" type="text/css" href="../../../../en/latest/esp32/_static/css/theme.css?v=a60756f2" />
+      <link rel="stylesheet" type="text/css" href="../../../../en/latest/esp32/_static/copybutton.css?v=949a1ff5" />
+      <link rel="stylesheet" type="text/css" href="../../../../en/latest/esp32/_static/theme_overrides.css?v=851bd809" />
+      <link rel="stylesheet" type="text/css" href="../../../../en/latest/esp32/_static/css/wide-table-scroll.css?v=f22b5091" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="../../../../en/latest/esp32/_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../../en/latest/esp32/_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../../en/latest/esp32/_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../" id="documentation_options" src="../../esp32/_static/documentation_options.js?v=1f19b280"></script>
+        <script src="../../../../en/latest/esp32/_static/doctools.js?v=888ff710"></script>
+        <script src="../../../../en/latest/esp32/_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../../en/latest/esp32/_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../../en/latest/esp32/_static/copybutton.js?v=ff8fa330"></script>
+        <script src="../../esp32/_static/translations.js?v=beaddf03"></script>
+        <script src="https://wavedrom.com/skins/default.js"></script>
+        <script src="https://wavedrom.com/wavedrom.min.js"></script>
+    <script src="../../../../en/latest/esp32/_static/js/theme.js"></script>
+
+    
+        
+
+    <script type="text/javascript">
+        DOCUMENTATION_OPTIONS.PAGENAME = 'esp32-s3-devkitc-1/user_guide_v1.1';
+        DOCUMENTATION_OPTIONS.PROJECT_SLUG = 'esp-dev-kits';
+        DOCUMENTATION_OPTIONS.LATEST_BRANCH_NAME = 'master';
+        DOCUMENTATION_OPTIONS.VERSIONS_URL = '../../../../en/latest/esp32/_static/js/docs_version.js';
+        DOCUMENTATION_OPTIONS.LANGUAGES = ["en", "zh_CN"];
+        DOCUMENTATION_OPTIONS.IDF_TARGET = 'esp32s3';
+        DOCUMENTATION_OPTIONS.HAS_IDF_TARGETS = ["esp32", "esp32s2", "esp32s3", "esp32c3", "esp32c6", "esp32h2", "esp32c2", "esp32p4", "esp32c5", "esp32c61", "esp32s31", "other"]
+        DOCUMENTATION_OPTIONS.RELEASE = 'latest';
+        DOCUMENTATION_OPTIONS.LANGUAGE_URL = 'zh_CN';
+
+    </script>
+
+    <script type="text/javascript" src="../../../../en/latest/esp32/_static/js/docs_version.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="ESP32-S3-DevKitC-1 v1.0" href="user_guide_v1.0.html" />
+    <link rel="prev" title="ESP32-S3-DevKitC-1" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            esp-dev-kits
+              <img src="../../../../en/latest/esp32/_static/espressif-logo.svg" class="logo" alt="Logo"/>
+          </a>
+
+          
+            <div class="selectors">
+              <select id="target-select" style="width: 150px;" hidden>
+                <option value="" disabled selected>Choose target...</option>
+              </select>
+            </div>
+          
+
+          <div class="selectors">
+            <select id="version-select" style="width: 150px;" hidden>
+              <option value="" disabled selected>Choose version...</option>
+            </select>
+          </div>
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">ESP32-S3 系列开发板</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">ESP32-S3-DevKitC-1</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">用户指南</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">入门指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id2">组件介绍</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id3">开始开发应用</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id7">内含组件和包装</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id11">硬件参考</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id12">功能框图</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#user-guide-s3-devkitc-1-v1-1-header-blocks">排针</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id19">硬件版本</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id20">相关文档</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user_guide_v1.0.html">ESP32-S3-DevKitC-1 v1.0</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id24">免责声明和版权公告</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../esp32-s3-usb-otg/index.html">ESP32-S3-USB-OTG</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../esp32-s3-lcd-ev-board/index.html">ESP32-S3-LCD-EV-Board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../esp-vocat/index.html">ESP-VoCat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../esp-dualkey/index.html">ESP-DualKey</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../eol/eol-boards.html">寿命终止开发板</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">相关资源与法律声明</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../resources.html">相关文档和资源</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../disclaimer-and-copyright.html">免责声明和版权公告</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">esp-dev-kits</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">ESP32-S3-DevKitC-1</a></li>
+      <li class="breadcrumb-item active">ESP32-S3-DevKitC-1 v1.1</li>
+    <style>
+        .download-pdf {
+            float: right;
+            margin-right: 20px;
+        }
+    </style>
+    <a href="../esp-dev-kits-zh_CN-master-esp32s3.pdf" class="download-pdf fa fa-file-pdf-o"> 下载 PDF</a>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="esp32-s3-devkitc-1-v1-1">
+<h1>ESP32-S3-DevKitC-1 v1.1<a class="headerlink" href="#esp32-s3-devkitc-1-v1-1" title="此标题的永久链接"></a></h1>
+<p><a class="reference external" href="../../../../en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html"> [English]</a></p>
+<p>更早版本：<a class="reference internal" href="user_guide_v1.0.html"><span class="doc">ESP32-S3-DevKitC-1 v1.0</span></a></p>
+<p>本指南将帮助你快速上手 ESP32-S3-DevKitC-1，并提供该款开发板的详细信息。</p>
+<p>ESP32-S3-DevKitC-1 是一款入门级开发板，搭载 Wi-Fi + Bluetooth® LE 模组 ESP32-S3-WROOM-1、ESP32-S3-WROOM-1U 或 ESP32-S3-WROOM-2。</p>
+<p>板上模组的大部分管脚均已引出至开发板两侧排针，开发人员可根据实际需求，轻松通过跳线连接多种外围设备，也可将开发板插在面包板上使用。</p>
+<figure class="align-center" id="id25">
+<a class="reference internal image-reference" href="../_images/esp32-s3-devkitc-1-v1.1-isometric.png"><img alt="ESP32-S3-DevKitC-1（板载 ESP32-S3-WROOM-1 模组）" src="../_images/esp32-s3-devkitc-1-v1.1-isometric.png" style="width: 80%;" /></a>
+<figcaption>
+<p><span class="caption-text">ESP32-S3-DevKitC-1（板载 ESP32-S3-WROOM-1 模组）</span><a class="headerlink" href="#id25" title="此图像的永久链接"></a></p>
+</figcaption>
+</figure>
+<p>本指南包括如下内容：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#id1">入门指南</a>：简要介绍了开发板和硬件、软件设置指南。</p></li>
+<li><p><a class="reference internal" href="#id11">硬件参考</a>：详细介绍了开发板的硬件。</p></li>
+<li><p><a class="reference internal" href="#id19">硬件版本</a>：介绍硬件历史版本和已知问题，并提供链接至历史版本开发板的入门指南（如有）。</p></li>
+<li><p><a class="reference internal" href="#id20">相关文档</a>：列出了相关文档的链接。</p></li>
+<li><p><a class="reference internal" href="#id24">免责声明和版权公告</a>: 链接到免责声明和版权公告。</p></li>
+</ul>
+<section id="id1">
+<h2>入门指南<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<p>本小节将简要介绍 ESP32-S3-DevKitC-1，说明如何在 ESP32-S3-DevKitC-1 上烧录固件及相关准备工作。</p>
+<section id="id2">
+<h3>组件介绍<a class="headerlink" href="#id2" title="此标题的永久链接"></a></h3>
+<figure class="align-center" id="id26">
+<span id="user-guide-s3-devkitc-1-v1-1-board-front"></span><img alt="ESP32-S3-DevKitC-1 - 正面" src="../_images/ESP32-S3-DevKitC-1_v2-annotated-photo.png" />
+<figcaption>
+<p><span class="caption-text">ESP32-S3-DevKitC-1 - 正面</span><a class="headerlink" href="#id26" title="此图像的永久链接"></a></p>
+</figcaption>
+</figure>
+<p>以下按照逆时针的顺序依次介绍开发板上的主要组件。</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>主要组件</p></th>
+<th class="head"><p>介绍</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ESP32-S3-WROOM-1/1U/2</p></td>
+<td><p>ESP32-S3-WROOM-1、ESP32-S3-WROOM-1U 和 ESP32-S3-WROOM-2 是通用型 Wi-Fi + 低功耗蓝牙 MCU 模组，具有丰富的外设接口、强大的神经网络运算能力和信号处理能力，专为人工智能和 AIoT 市场打造。ESP32-S3-WROOM-1 和 ESP32-S3-WROOM-2 采用 PCB 板载天线，ESP32-S3-WROOM-1U 采用连接器连接外部天线。</p></td>
+</tr>
+<tr class="row-odd"><td><p>5 V to 3.3 V LDO（5 V 转 3.3 V LDO）</p></td>
+<td><p>电源转换器，输入 5 V，输出 3.3 V。</p></td>
+</tr>
+<tr class="row-even"><td><p>Pin Headers（排针）</p></td>
+<td><p>所有可用 GPIO 管脚（除 flash 的 SPI 总线）均已引出至开发板的排针。请查看 <a class="reference internal" href="#user-guide-s3-devkitc-1-v1-1-header-blocks"><span class="std std-ref">排针</span></a> 获取更多信息。</p></td>
+</tr>
+<tr class="row-odd"><td><p>USB-to-UART Port（USB 转 UART 接口）</p></td>
+<td><p>Micro-B 接口，可用作开发板的供电接口，可烧录固件至芯片，也可作为通信接口，通过板载 USB 转 UART 桥接器与芯片通信。</p></td>
+</tr>
+<tr class="row-even"><td><p>Boot Button（Boot 键）</p></td>
+<td><p>下载按键。按住 <strong>Boot</strong> 键的同时按一下 <strong>Reset</strong> 键进入“固件下载”模式，通过串口下载固件。</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reset Button（Reset 键）</p></td>
+<td><p>复位按键。</p></td>
+</tr>
+<tr class="row-even"><td><p>USB Port（USB 接口）</p></td>
+<td><p>Micro-B 接口，默认连接内部 USB-Serial-JTAG，符合全速 USB 1.1（12 Mbps），可用于开发板供电、固件烧录、串口通信、日志监测和 JTAG 调试。软件将内部 PHY 切换到 USB OTG 后，该口可作为 USB OTG 使用。该 USB 口的 VBUS 只用于给开发板供电，不能向外设输出 5 V。在 Device 模式下直接接到电脑即可；在 Host 模式下需要 OTG 转接线，并由外部给所连接的 USB 外设（如键盘、U 盘）提供 5 V。</p></td>
+</tr>
+<tr class="row-odd"><td><p>USB-to-UART Bridge（USB 转 UART 桥接器）</p></td>
+<td><p>单芯片 USB 至 UART 桥接器，可提供高达 3 Mbps 的传输速率。</p></td>
+</tr>
+<tr class="row-even"><td><p>RGB LED</p></td>
+<td><p>可寻址 RGB 发光二极管，由 GPIO38 驱动。</p></td>
+</tr>
+<tr class="row-odd"><td><p>3.3 V Power On LED（3.3 V 电源指示灯）</p></td>
+<td><p>开发板连接 USB 电源后，该指示灯亮起。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>在板载 ESP32-S3-WROOM-1/1U 模组系列（使用 8 线 SPI flash/PSRAM）的开发板和板载 ESP32-S3-WROOM-2 模组系列的开发板中，管脚 GPIO35、GPIO36 和 GPIO37 已用于内部 ESP32-S3 芯片与 SPI flash/PSRAM 之间的通信，外部不可使用。</p>
+</div>
+</section>
+<section id="id3">
+<h3>开始开发应用<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>通电前，请确保开发板完好无损。</p>
+<section id="id4">
+<h4>必备硬件<a class="headerlink" href="#id4" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>ESP32-S3-DevKitC-1</p></li>
+<li><p>USB 2.0 数据线（标准 A 型转 Micro-B 型）</p></li>
+<li><p>电脑（Windows、Linux 或 macOS）</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>请确保使用适当的 USB 数据线。部分数据线仅可用于充电，无法用于数据传输和编程。</p>
+</div>
+</section>
+<section id="id5">
+<h4>硬件设置<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h4>
+<p>通过 <strong>USB 转 UART 接口</strong> 或 <strong>ESP32-S3 USB 接口</strong> 连接开发板与电脑。在后续步骤中，默认使用 <strong>USB 转 UART 接口</strong>。</p>
+</section>
+<section id="id6">
+<h4>软件设置<a class="headerlink" href="#id6" title="此标题的永久链接"></a></h4>
+<p>请前往 <a class="reference external" href="https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/get-started/index.html">快速入门</a>，在 <a class="reference external" href="https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/get-started/index.html#get-started-step-by-step">详细安装步骤</a> 小节查看如何快速设置开发环境，将应用程序烧录至你的开发板。</p>
+</section>
+</section>
+<section id="id7">
+<h3>内含组件和包装<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<section id="ordering-info-esp32-s3-devkitc-1">
+<span id="id8"></span><h4>订购信息<a class="headerlink" href="#ordering-info-esp32-s3-devkitc-1" title="此标题的永久链接"></a></h4>
+<p>该开发板有多种型号可供选择，详见下表。</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 25.0%" />
+<col style="width: 10.0%" />
+<col style="width: 10.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>物料编号</p></th>
+<th class="head"><p>搭载模组</p></th>
+<th class="head"><p>Flash</p></th>
+<th class="head"><p>PSRAM</p></th>
+<th class="head"><p>天线</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ESP32-S3-DevKitC-1-N32R16V</p></td>
+<td><p>ESP32-S3-WROOM-2</p></td>
+<td><p>32 MB</p></td>
+<td><p>16 MB</p></td>
+<td><p>PCB 板载天线</p></td>
+</tr>
+<tr class="row-odd"><td><p>ESP32-S3-DevKitC-1-N16R8</p></td>
+<td><p>ESP32-S3-WROOM-1</p></td>
+<td><p>16 MB</p></td>
+<td><p>8 MB</p></td>
+<td><p>PCB 板载天线</p></td>
+</tr>
+<tr class="row-even"><td><p>ESP32-S3-DevKitC-1U-N16R8</p></td>
+<td><p>ESP32-S3-WROOM-1U</p></td>
+<td><p>16 MB</p></td>
+<td><p>8 MB</p></td>
+<td><p>外部天线连接器</p></td>
+</tr>
+<tr class="row-odd"><td><p>ESP32-S3-DevKitC-1-N8（停产）</p></td>
+<td><p>ESP32-S3-WROOM-1</p></td>
+<td><p>8 MB</p></td>
+<td><p>—</p></td>
+<td><p>PCB 板载天线</p></td>
+</tr>
+<tr class="row-even"><td><p>ESP32-S3-DevKitC-1-N8R2（停产）</p></td>
+<td><p>ESP32-S3-WROOM-1</p></td>
+<td><p>8 MB</p></td>
+<td><p>2 MB</p></td>
+<td><p>PCB 板载天线</p></td>
+</tr>
+<tr class="row-odd"><td><p>ESP32-S3-DevKitC-1U-N8（停产）</p></td>
+<td><p>ESP32-S3-WROOM-1U</p></td>
+<td><p>8 MB</p></td>
+<td><p>—</p></td>
+<td><p>外部天线连接器</p></td>
+</tr>
+<tr class="row-even"><td><p>ESP32-S3-DevKitC-1U-N8R2（停产）</p></td>
+<td><p>ESP32-S3-WROOM-1U</p></td>
+<td><p>8 MB</p></td>
+<td><p>2 MB</p></td>
+<td><p>外部天线连接器</p></td>
+</tr>
+</tbody>
+</table>
+<p>如需了解更多可选型号，请访问 <a class="reference external" href="https://products.espressif.com/zh/product-selector">乐鑫产品选型工具</a>，选择 <strong>开发板</strong> 标签页。如果在本表或乐鑫产品选型工具中未找到所需型号，或有特殊定制需求，请联系 <a class="reference external" href="https://www.espressif.com/zh-hans/contact-us/sales-questions">乐鑫商务</a>。</p>
+</section>
+<section id="id9">
+<h4>零售订单<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h4>
+<p>如购买样品，每个开发板将以防静电袋或零售商选择的其他方式包装。</p>
+<p>零售订单请前往 <a class="reference external" href="https://www.espressif.com/zh-hans/company/contact/buy-a-sample">https://www.espressif.com/zh-hans/company/contact/buy-a-sample</a>。</p>
+</section>
+<section id="id10">
+<h4>批量订单<a class="headerlink" href="#id10" title="此标题的永久链接"></a></h4>
+<p>如批量购买，开发板将以大纸板箱包装。</p>
+<p>批量订单请前往 <a class="reference external" href="https://www.espressif.com/zh-hans/contact-us/sales-questions">https://www.espressif.com/zh-hans/contact-us/sales-questions</a>。</p>
+</section>
+</section>
+</section>
+<section id="id11">
+<h2>硬件参考<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<section id="id12">
+<h3>功能框图<a class="headerlink" href="#id12" title="此标题的永久链接"></a></h3>
+<p>ESP32-S3-DevKitC-1 的主要组件和连接方式如下图所示。</p>
+<figure class="align-center" id="id27">
+<a class="reference internal image-reference" href="../_images/ESP32-S3-DevKitC-1_v2-SystemBlock.png"><img alt="ESP32-S3-DevKitC-1（点击放大）" src="../_images/ESP32-S3-DevKitC-1_v2-SystemBlock.png" style="width: 499.79999999999995px; height: 334.59999999999997px;" /></a>
+<figcaption>
+<p><span class="caption-text">ESP32-S3-DevKitC-1（点击放大）</span><a class="headerlink" href="#id27" title="此图像的永久链接"></a></p>
+</figcaption>
+</figure>
+<section id="id13">
+<h4>电源选项<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>以下任一供电方式均可给开发板供电：</p>
+<ul class="simple">
+<li><p>USB 转 UART 接口供电或 ESP32-S3 USB 接口供电（选择其一或同时供电），默认供电方式（推荐）</p></li>
+<li><p>5V 和 G (GND) 排针供电</p></li>
+<li><p>3V3 和 G (GND) 排针供电</p></li>
+</ul>
+</section>
+</section>
+<section id="user-guide-s3-devkitc-1-v1-1-header-blocks">
+<span id="id14"></span><h3>排针<a class="headerlink" href="#user-guide-s3-devkitc-1-v1-1-header-blocks" title="此标题的永久链接"></a></h3>
+<p>下表列出了开发板两侧排针（J1 和 J3）的 <strong>名称</strong> 和 <strong>功能</strong>，排针的名称如图 <a class="reference internal" href="#user-guide-s3-devkitc-1-v1-1-board-front"><span class="std std-ref">ESP32-S3-DevKitC-1 - 正面</span></a> 所示，排针的序号与 <a class="reference external" href="https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf">开发板原理图</a> (PDF) 一致。</p>
+<section id="j1">
+<h4>J1<a class="headerlink" href="#j1" title="此标题的永久链接"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>序号</p></th>
+<th class="head"><p>名称</p></th>
+<th class="head"><p>类型 <a class="footnote-reference brackets" href="#id17" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></th>
+<th class="head"><p>功能</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>3V3</p></td>
+<td><p>P</p></td>
+<td><p>3.3 V 电源</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>3V3</p></td>
+<td><p>P</p></td>
+<td><p>3.3 V 电源</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>RST</p></td>
+<td><p>I</p></td>
+<td><p>EN</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>4</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO4, GPIO4, TOUCH4, ADC1_CH3</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>5</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO5, GPIO5, TOUCH5, ADC1_CH4</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>6</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO6, GPIO6, TOUCH6, ADC1_CH5</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>7</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO7, GPIO7, TOUCH7, ADC1_CH6</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>15</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO15, GPIO15, U0RTS, ADC2_CH4, XTAL_32K_P</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>16</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO16, GPIO16, U0CTS, ADC2_CH5, XTAL_32K_N</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>17</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO17, GPIO17, U1TXD, ADC2_CH6</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>18</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO18, GPIO18, U1RXD, ADC2_CH7, CLK_OUT3</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>8</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO8, GPIO8, TOUCH8, ADC1_CH7, SUBSPICS1</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>3</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO3, GPIO3, TOUCH3, ADC1_CH2</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>46</p></td>
+<td><p>I/O/T</p></td>
+<td><p>GPIO46</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>9</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO9, GPIO9, TOUCH9, ADC1_CH8, FSPIHD, SUBSPIHD</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>10</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO10, GPIO10, TOUCH10, ADC1_CH9, FSPICS0, FSPIIO4, SUBSPICS0</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>11</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO11, GPIO11, TOUCH11, ADC2_CH0, FSPID, FSPIIO5, SUBSPID</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>12</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO12, GPIO12, TOUCH12, ADC2_CH1, FSPICLK, FSPIIO6, SUBSPICLK</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>13</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO13, GPIO13, TOUCH13, ADC2_CH2, FSPIQ, FSPIIO7, SUBSPIQ</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>14</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO14, GPIO14, TOUCH14, ADC2_CH3, FSPIWP, FSPIDQS, SUBSPIWP</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>5V</p></td>
+<td><p>P</p></td>
+<td><p>5 V 电源</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p>G</p></td>
+<td><p>G</p></td>
+<td><p>接地</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="j3">
+<h4>J3<a class="headerlink" href="#j3" title="此标题的永久链接"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>序号</p></th>
+<th class="head"><p>名称</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>功能</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>G</p></td>
+<td><p>G</p></td>
+<td><p>接地</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>TX</p></td>
+<td><p>I/O/T</p></td>
+<td><p>U0TXD, GPIO43, CLK_OUT1</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>RX</p></td>
+<td><p>I/O/T</p></td>
+<td><p>U0RXD, GPIO44, CLK_OUT2</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>1</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO1, GPIO1, TOUCH1, ADC1_CH0</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>2</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO2, GPIO2, TOUCH2, ADC1_CH1</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>42</p></td>
+<td><p>I/O/T</p></td>
+<td><p>MTMS, GPIO42</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>41</p></td>
+<td><p>I/O/T</p></td>
+<td><p>MTDI, GPIO41, CLK_OUT1</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>40</p></td>
+<td><p>I/O/T</p></td>
+<td><p>MTDO, GPIO40, CLK_OUT2</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>39</p></td>
+<td><p>I/O/T</p></td>
+<td><p>MTCK, GPIO39, CLK_OUT3, SUBSPICS1</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>38</p></td>
+<td><p>I/O/T</p></td>
+<td><p>GPIO38, FSPIWP, SUBSPIWP, RGB LED</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>37</p></td>
+<td><p>I/O/T</p></td>
+<td><p>SPIDQS, GPIO37, FSPIQ, SUBSPIQ</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>36</p></td>
+<td><p>I/O/T</p></td>
+<td><p>SPIIO7, GPIO36, FSPICLK, SUBSPICLK</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>35</p></td>
+<td><p>I/O/T</p></td>
+<td><p>SPIIO6, GPIO35, FSPID, SUBSPID</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>0</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO0, GPIO0</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>45</p></td>
+<td><p>I/O/T</p></td>
+<td><p>GPIO45</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>48</p></td>
+<td><p>I/O/T</p></td>
+<td><p>GPIO48, SPICLK_N, SUBSPICLK_N_DIFF</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>47</p></td>
+<td><p>I/O/T</p></td>
+<td><p>GPIO47, SPICLK_P, SUBSPICLK_P_DIFF</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>21</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO21, GPIO21</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>20</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO20, GPIO20, U1CTS, ADC2_CH9, CLK_OUT1, USB_D+</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>19</p></td>
+<td><p>I/O/T</p></td>
+<td><p>RTC_GPIO19, GPIO19, U1RTS, ADC2_CH8, CLK_OUT2, USB_D-</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>G</p></td>
+<td><p>G</p></td>
+<td><p>接地</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p>G</p></td>
+<td><p>G</p></td>
+<td><p>接地</p></td>
+</tr>
+</tbody>
+</table>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id17" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">1</a><span class="fn-bracket">]</span></span>
+<p>P：电源；I：输入；O：输出；T：可设置为高阻。</p>
+</aside>
+</aside>
+<p>有关管脚功能名称的解释，请参考 <a class="reference external" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_cn.pdf">ESP32-S3 技术规格书</a> (PDF)。</p>
+</section>
+<section id="id18">
+<h4>管脚布局<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h4>
+<figure class="align-center" id="id28">
+<a class="reference internal image-reference" href="../_images/ESP32-S3_DevKitC-1_pinlayout_v1.1.jpg"><img alt="ESP32-S3-DevKitC-1（点击放大）" src="../_images/ESP32-S3_DevKitC-1_pinlayout_v1.1.jpg" style="width: 792.0px; height: 540.0px;" /></a>
+<figcaption>
+<p><span class="caption-text">ESP32-S3-DevKitC-1 管脚布局（点击放大）</span><a class="headerlink" href="#id28" title="此图像的永久链接"></a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+</section>
+<section id="id19">
+<h2>硬件版本<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h2>
+<p><a class="reference internal" href="user_guide_v1.0.html"><span class="doc">首次发布</span></a></p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>目前首次发布和 v1.1 版本的开发板均可订购，两个版本的主要差异在于 RGB LED 所连接的管脚不同。首次发布版本的 RGB LED 连接到 GPIO48，而 v1.1 版本的 RGB LED 连接到 GPIO38。</p>
+</div>
+</section>
+<section id="id20">
+<h2>相关文档<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_cn.pdf">ESP32-S3 技术规格书</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_cn.pdf">ESP32-S3-WROOM-1 &amp; ESP32-S3-WROOM-1U 技术规格书</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-2_datasheet_cn.pdf">ESP32-S3-WROOM-2 技术规格书</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf">ESP32-S3-DevKitC-1 原理图</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://dl.espressif.com/dl/schematics/PCB_ESP32-S3-DevKitC-1_V1.1_20220429.pdf">ESP32-S3-DevKitC-1 PCB 布局图</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.pdf">ESP32-S3-DevKitC-1 尺寸图</a> (PDF)</p></li>
+<li><p><a class="reference external" href="https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.dxf">ESP32-S3-DevKitC-1 尺寸图源文件</a> (DXF) - 可使用 <a class="reference external" href="https://viewer.autodesk.com/">Autodesk Viewer</a> 查看</p></li>
+<li><p><a class="reference external" href="https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip">ESP32-S3-DevKitC-1 参考设计</a> (ZIP)</p></li>
+</ul>
+<p>有关本开发板的更多设计文档，请联系我们的商务部门 <a class="reference external" href="mailto:sales&#37;&#52;&#48;espressif&#46;com">sales<span>&#64;</span>espressif<span>&#46;</span>com</a>。</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="id24">
+<h2>免责声明和版权公告<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h2>
+<p>请参阅 <a class="reference internal" href="../disclaimer-and-copyright.html"><span class="doc">免责声明和版权公告</span></a>。</p>
+</section>
+</section>
+
+    <script type="text/javascript">
+        function init() {
+            WaveDrom.ProcessAll();
+        }
+        window.onload = init;
+    </script>
+
+           </div>
+             <div class="articleComments">
+<p data-class="single"></p>
+
+             </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="user_guide_v1.0.html" class="btn btn-neutral float-right" title="ESP32-S3-DevKitC-1 v1.0" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="index.html" class="btn btn-neutral float-left" title="ESP32-S3-DevKitC-1" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> 上一页</a>
+      
+    </div>
+  
+
+  <hr />
+  <div style="display: flex; justify-content: space-between;">
+  <div class="f5 contribution" style="height:100px;width:200px;float:left;"><b>对本文档有建议？</b><br><br><font size=2>
+    <a id="feedback" class="btn btn-neutral" href="https://www.espressif.com/zh-hans/company/documents/documentation_feedback?docId=5458&sections=ESP32-S3-DevKitC-1 v1.1 (esp32-s3-devkitc-1/user_guide_v1.1)&version=latest (master)">
+      <svg aria-hidden="true" role="img" class="octicon mr-1" viewBox="2 2 16 16" width="12" height="12" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible">
+        <path fill-rule="evenodd" d="M17.218,2.268L2.477,8.388C2.13,8.535,2.164,9.05,2.542,9.134L9.33,10.67l1.535,6.787c0.083,0.377,0.602,0.415,0.745,0.065l6.123-14.74C17.866,2.46,17.539,2.134,17.218,2.268 M3.92,8.641l11.772-4.89L9.535,9.909L3.92,8.641z M11.358,16.078l-1.268-5.613l6.157-6.157L11.358,16.078z"></path>
+      </svg>&nbsp;提交文档反馈
+    </a>
+  </font></div>
+
+  <div style="height:100px;width:200px;margin:0 auto;"><b>帮助完善本文档？</b><br><br><font size=2>
+    <a id="edit-on-github" class="btn btn-neutral" href="https://github.com/espressif/esp-dev-kits/blob/88fe662/docs/zh_CN/esp32-s3-devkitc-1/user_guide_v1.1.rst">
+      <svg aria-hidden="true" role="img" class="octicon mr-1" viewBox="2 2 16 16" width="12" height="12" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible">
+        <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.1 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.52-1.04 2.2-.82 2.2-.82.44 1.09.16 1.9.08 2.1.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.19 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+      </svg>&nbsp;在 GitHub 上修改
+    </a>
+  </font></div>
+
+  <div style="height:100px;width:180px;float:right;"><b>查找更多资料？</b>
+    <div><font size = 2><br><a id="访问乐鑫社区" href="https://www.esp32.com/viewforum.php?f=24"><svg aria-hidden="true" role="img" class="octicon mr-1" viewBox="2 0 16 16" width="12" height="12" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M17.659,3.681H8.468c-0.211,0-0.383,0.172-0.383,0.383v2.681H2.341c-0.21,0-0.383,0.172-0.383,0.383v6.126c0,0.211,0.172,0.383,0.383,0.383h1.532v2.298c0,0.566,0.554,0.368,0.653,0.27l2.569-2.567h4.437c0.21,0,0.383-0.172,0.383-0.383v-2.681h1.013l2.546,2.567c0.242,0.249,0.652,0.065,0.652-0.27v-2.298h1.533c0.211,0,0.383-0.172,0.383-0.382V4.063C18.042,3.853,17.87,3.681,17.659,3.681 M11.148,12.87H6.937c-0.102,0-0.199,0.04-0.27,0.113l-2.028,2.025v-1.756c0-0.211-0.172-0.383-0.383-0.383H2.724V7.51h5.361v2.68c0,0.21,0.172,0.382,0.383,0.382h2.68V12.87z M17.276,9.807h-1.533c-0.211,0-0.383,0.172-0.383,0.383v1.755L13.356,9.92c-0.07-0.073-0.169-0.113-0.27-0.113H8.851v-5.36h8.425V9.807z"></path></svg>&nbsp;访问乐鑫社区</a></font>
+    </div>
+     <div><font size = 2><a id="联系商务支持" href="https://www.espressif.com/zh-hans/contact-us/sales-questions"><svg aria-hidden="true" role="img" class="octicon mr-1" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M15.573,11.624c0.568-0.478,0.947-1.219,0.947-2.019c0-1.37-1.108-2.569-2.371-2.569s-2.371,1.2-2.371,2.569c0,0.8,0.379,1.542,0.946,2.019c-0.253,0.089-0.496,0.2-0.728,0.332c-0.743-0.898-1.745-1.573-2.891-1.911c0.877-0.61,1.486-1.666,1.486-2.812c0-1.79-1.479-3.359-3.162-3.359S4.269,5.443,4.269,7.233c0,1.146,0.608,2.202,1.486,2.812c-2.454,0.725-4.252,2.998-4.252,5.685c0,0.218,0.178,0.396,0.395,0.396h16.203c0.218,0,0.396-0.178,0.396-0.396C18.497,13.831,17.273,12.216,15.573,11.624 M12.568,9.605c0-0.822,0.689-1.779,1.581-1.779s1.58,0.957,1.58,1.779s-0.688,1.779-1.58,1.779S12.568,10.427,12.568,9.605 M5.06,7.233c0-1.213,1.014-2.569,2.371-2.569c1.358,0,2.371,1.355,2.371,2.569S8.789,9.802,7.431,9.802C6.073,9.802,5.06,8.447,5.06,7.233 M2.309,15.335c0.202-2.649,2.423-4.742,5.122-4.742s4.921,2.093,5.122,4.742H2.309z M13.346,15.335c-0.067-0.997-0.382-1.928-0.882-2.732c0.502-0.271,1.075-0.429,1.686-0.429c1.828,0,3.338,1.385,3.535,3.161H13.346z"></path></svg>&nbsp;联系商务支持</a>
+      </font></div>
+     <div><font size = 2><a id="联系技术支持" href="https://www.espressif.com/zh-hans/contact-us/technical-inquiries"><svg aria-hidden="true" role="img" class="octicon mr-1" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M15.573,11.624c0.568-0.478,0.947-1.219,0.947-2.019c0-1.37-1.108-2.569-2.371-2.569s-2.371,1.2-2.371,2.569c0,0.8,0.379,1.542,0.946,2.019c-0.253,0.089-0.496,0.2-0.728,0.332c-0.743-0.898-1.745-1.573-2.891-1.911c0.877-0.61,1.486-1.666,1.486-2.812c0-1.79-1.479-3.359-3.162-3.359S4.269,5.443,4.269,7.233c0,1.146,0.608,2.202,1.486,2.812c-2.454,0.725-4.252,2.998-4.252,5.685c0,0.218,0.178,0.396,0.395,0.396h16.203c0.218,0,0.396-0.178,0.396-0.396C18.497,13.831,17.273,12.216,15.573,11.624 M12.568,9.605c0-0.822,0.689-1.779,1.581-1.779s1.58,0.957,1.58,1.779s-0.688,1.779-1.58,1.779S12.568,10.427,12.568,9.605 M5.06,7.233c0-1.213,1.014-2.569,2.371-2.569c1.358,0,2.371,1.355,2.371,2.569S8.789,9.802,7.431,9.802C6.073,9.802,5.06,8.447,5.06,7.233 M2.309,15.335c0.202-2.649,2.423-4.742,5.122-4.742s4.921,2.093,5.122,4.742H2.309z M13.346,15.335c-0.067-0.997-0.382-1.928-0.882-2.732c0.502-0.271,1.075-0.429,1.686-0.429c1.828,0,3.338,1.385,3.535,3.161H13.346z"></path></svg>&nbsp;联系技术支持</a>
+      </font></div>
+  </div>
+</div>
+  <div role="contentinfo">
+  </div>
+  <ul class="footer">
+    <li>
+      <br> <!-- Separate Feedback/Information part with Copyright/Sphinx -->
+        
+        &copy; 版权所有 2016 - 2026, 乐鑫信息科技（上海）股份有限公司
+    <p>
+      
+      
+      利用 <a href="http://sphinx-doc.org/">Sphinx</a> 构建，使用的 基于 <a href="https://github.com/readthedocs/sphinx_rtd_theme">RTD Sphinx</a> <a href="https://github.com/espressif/sphinx_idf_theme"> 的主题</a>  。
+    </li></p> 
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

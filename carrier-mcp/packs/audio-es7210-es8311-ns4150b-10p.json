@@ -1,0 +1,28 @@
+{
+  "id": "audio-es7210-es8311-ns4150b-10p",
+  "name": "音频卡槽：ES7210+ES8311+NS4150B（AEC CODEC 模块转换器，暂定 1×10 排母）",
+  "category": "audio_slot",
+  "description": "转换器卡槽暂定规格：脚数 1×10 与信号顺序均未核实。默认禁止摆放，须确认实物孔数后显式放行。丝印用硬件芯片名。",
+  "pinoutVerified": false,
+  "mechanicsVerified": false,
+  "pinoutNote": "排针脚序网上查不到，只能按脚号接；必须实物照片核对",
+  "mechanicsNote": "1×10 排母孔数与间距为暂定值，待用户实物照片确认",
+  "silkTitle": "ES7210+ES8311+NS4150B",
+  "silkUnverifiedNote": "孔数待核",
+  "mechanical": { "pitchMm": 2.54, "rows": 1, "type": "排母 2.54mm 1×10（暂定孔数）" },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "暂定 10P 排母",
+      "lcsc": "C56435384",
+      "deviceUuid": "66c1ec3293bf4baa860ae598ce3a7cbf",
+      "footprintName": "HDR-TH_10P-P2.54-V-F",
+      "pinCount": 10,
+      "pinPitchMm": 2.54,
+      "sizeMm": [29, 6],
+      "relCenterMm": [14.5, 5],
+      "labelSide": "bottom",
+      "pinMap": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null }
+    }
+  ]
+}

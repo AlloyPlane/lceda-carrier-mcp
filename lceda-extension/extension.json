@@ -1,0 +1,81 @@
+{
+  "name": "carrier-block-builder",
+  "uuid": "c3b2d1e0f9a84756b5c4d3e2f1a09876",
+  "displayName": "插排与电路区块生成器",
+  "description": "在嘉立创EDA专业版内部直接按连线表 JSON 生成插排原理图、导入 PCB、摆放、画板框丝印并自动布线，最后逐焊盘核对网络。",
+  "version": "0.1.0",
+  "author": "carrier-tools",
+  "publisher": "carrier-tools",
+  "engines": {
+    "eda": "^3.2.0"
+  },
+  "license": "MIT",
+  "categories": "Other",
+  "keywords": [
+    "Tool",
+    "PCB",
+    "Schematic"
+  ],
+  "images": {},
+  "homepage": "",
+  "bugs": "",
+  "activationEvents": {},
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "home": [
+      {
+        "id": "carrierBlockMenu",
+        "title": "插排生成",
+        "menuItems": [
+          {
+            "id": "openCarrierBlockPanel",
+            "title": "插排与电路区块生成器...",
+            "registerFn": "openPanel"
+          },
+          {
+            "id": "aboutCarrierBlockPanel",
+            "title": "关于插排生成器",
+            "registerFn": "about"
+          }
+        ]
+      }
+    ],
+    "sch": [
+      {
+        "id": "carrierBlockMenu",
+        "title": "插排生成",
+        "menuItems": [
+          {
+            "id": "openCarrierBlockPanel",
+            "title": "插排与电路区块生成器...",
+            "registerFn": "openPanel"
+          },
+          {
+            "id": "aboutCarrierBlockPanel",
+            "title": "关于插排生成器",
+            "registerFn": "about"
+          }
+        ]
+      }
+    ],
+    "pcb": [
+      {
+        "id": "carrierBlockMenu",
+        "title": "插排生成",
+        "menuItems": [
+          {
+            "id": "openCarrierBlockPanel",
+            "title": "插排与电路区块生成器...",
+            "registerFn": "openPanel"
+          },
+          {
+            "id": "aboutCarrierBlockPanel",
+            "title": "关于插排生成器",
+            "registerFn": "about"
+          }
+        ]
+      }
+    ]
+  }
+}

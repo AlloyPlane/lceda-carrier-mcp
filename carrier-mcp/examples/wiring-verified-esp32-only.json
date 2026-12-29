@@ -1,0 +1,16 @@
+{
+  "projectName": "示例_纯ESP32插座板_针序已核",
+  "description": "只用针序已核实的 ESP32 排母模块包（内部测试请改用下面另一份带真实外部网络的示例）",
+  "options": {
+    "autoRoute": true,
+    "silk": true,
+    "isolatedSession": true,
+    "headless": true
+  },
+  "slots": [
+    { "id": "主控", "pack": "esp32-s3-devkitc-1-44p" }
+  ],
+  "nets": [
+    { "name": "SIG_A", "pins": ["主控.IO15", "主控.IO7"] }
+  ]
+}

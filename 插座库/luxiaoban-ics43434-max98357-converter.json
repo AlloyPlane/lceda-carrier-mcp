@@ -1,0 +1,68 @@
+{
+  "id": "luxiaoban-ics43434-max98357-converter",
+  "kind": "converter",
+  "name": "鹿小班 A款：ICS43434麦克风+MAX98357功放二合一 转换器（排针转端子）",
+  "brand": "鹿小班（郑州，天猫旗舰店/品牌店）",
+  "product": "ICS43434+MAX98357音频模块 嵌入式音频I2S麦克风采集播放（约16.4元）",
+  "module_side": {
+    "interface": "排针 2.54mm（待实物核实）",
+    "pin_count": null,
+    "arrangement": null,
+    "pin_order": null,
+    "speaker_output": "喇叭线（SPK+/SPK-）留在模块上，不进转换器、不进卡槽",
+    "pending": "排针孔数/排列/针序待实物丝印照片；麦克风与功放是共用一排还是各一排也看照片"
+  },
+  "converter": {
+    "top": "排母，吃模块排针（孔数排列按照片定）",
+    "bottom": "端子插针，插进插线板卡槽",
+    "note": "排针转端子，只转I2S数字信号和逻辑供电；喇叭功率线留在模块端"
+  },
+  "carrier_side": {
+    "type": "插线板卡槽：排母 2.54mm，孔数=模块排针数（待照片定）",
+    "note": "卡槽统一机械规格；电气上谁接谁由每块板的连线表定"
+  },
+  "signals_chip_level": {
+    "麦克风ICS43434": [
+      "VDD",
+      "GND",
+      "SCK",
+      "WS",
+      "SD",
+      "L/R"
+    ],
+    "功放MAX98357": [
+      "VIN",
+      "GND",
+      "BCLK",
+      "LRC",
+      "DIN"
+    ],
+    "note": "SD/GAIN可能板上已处理；L/R接地=左声道；麦克风与功放可共用BCLK/WS（同一I2S总线，小智C6教程即共用接法）"
+  },
+  "electrical_rules": {
+    "logic": "I2S数字音频，3.3V逻辑，与主控共地",
+    "power": "麦克风VDD=3.3V严禁5V（会烧）；MAX98357 VIN 2.5-5.5V（芯片手册事实），大音量建议5V独立供电避免底噪",
+    "speaker_rule": "喇叭线留在模块端子/焊盘，绝不进卡槽（同BTS7960电机线规矩）",
+    "speaker_power": "MAX98357最大3W单声道D类（芯片级事实）"
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "待实测；麦克风进声孔不被底板挡住"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "淘宝鹿小班店铺商品名核实 + 小智官方硬件指南/MAX98357实战文交叉核对芯片级信号",
+    "sources": [
+      "https://xiaozhi.dev/docs/usage/hardware-guide/",
+      "https://m.blog.csdn.net/weixin_26876073/article/details/165797044",
+      "https://mo.world.taobao.com/product/%E9%BA%A6%E5%85%8B%E9%A3%8E%E6%A8%A1%E5%9D%97.htm"
+    ],
+    "pending": "用户实物丝印照片：排针孔数/排列/针序，封版前禁止按常见款倒推"
+  },
+  "carrier_silk_2026_12_29": {
+    "silk_written": "仅位置号 1-10（放大到42mil），未写引脚名",
+    "reason": "网上未查到鹿小班这三款二合一/三合一音频板的具体排针顺序与针数；只有芯片级通用脚（如MAX98357的DIN/BCLK/LRC/VIN/GND/GAIN/SD/SPK±、ES8311的MCLK/SCLK/LRCK/DIN/DOUT/SDA/SCL/CE），不能当成排针顺序写上去",
+    "pending": "需用户实物丝印照片确定针数与针名后，再改卡槽规格与丝印"
+  }
+}

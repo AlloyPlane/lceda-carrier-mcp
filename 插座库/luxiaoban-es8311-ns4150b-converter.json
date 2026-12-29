@@ -1,0 +1,64 @@
+{
+  "id": "luxiaoban-es8311-ns4150b-converter",
+  "kind": "converter",
+  "name": "鹿小班 B款：ES8311编解码+NS4150B功放（板载麦克风）转换器（排针转端子）",
+  "brand": "鹿小班（郑州，天猫旗舰店/品牌店）",
+  "product": "ES8311+NS4150B CODEC音频模块 语音播报兼容ESP32-S3小智DIY（约13.8元，板载/外接麦克风可选）",
+  "module_side": {
+    "interface": "排针 2.54mm（待实物核实）",
+    "pin_count": null,
+    "arrangement": null,
+    "pin_order": null,
+    "speaker_output": "喇叭线（接线端子/焊盘）留在模块上，不进转换器、不进卡槽",
+    "mic": "板载麦克风或外接咪头座，看实物版本",
+    "pending": "排针孔数/排列/针序待实物丝印照片"
+  },
+  "converter": {
+    "top": "排母，吃模块排针（孔数排列按照片定）",
+    "bottom": "端子插针，插进插线板卡槽",
+    "note": "排针转端子，只转I2C+I2S数字信号和逻辑供电；喇叭功率线留在模块端"
+  },
+  "carrier_side": {
+    "type": "插线板卡槽：排母 2.54mm，孔数=模块排针数（待照片定）",
+    "note": "卡槽统一机械规格；电气上谁接谁由每块板的连线表定"
+  },
+  "signals_chip_level": {
+    "ES8311": [
+      "VCC",
+      "GND",
+      "SDA",
+      "SCL",
+      "BCLK",
+      "WS",
+      "DIN",
+      "DOUT"
+    ],
+    "note": "I2C写寄存器（地址0x18/0x19看AD0脚）+I2S走音频；MCLK多数方案不接（芯片内部分频）；DIN=麦克风数据进主控，DOUT=喇叭数据出主控；NS4150B功放在模块内部，模拟音频不出排针"
+  },
+  "electrical_rules": {
+    "logic": "3.3V逻辑，与主控共地",
+    "power": "ES8311侧3.3V；NS4150B功放5V供电时4Ω喇叭最大3W（芯片级事实），功放电源脚是否引出排针看实物",
+    "speaker_rule": "喇叭线留在模块端子/焊盘，绝不进卡槽（同BTS7960电机线规矩）",
+    "danger": "DIN/DOUT接反=喇叭播麦克风的声音，自己听自己（回声自激）"
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "待实测；板载麦克风进声孔不被底板挡住"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "淘宝鹿小班店铺商品名核实 + CSDN ES8311接线指南/乐鑫ESP-Mosaico官方文档交叉核对芯片级信号",
+    "sources": [
+      "https://blog.csdn.net/gitblog_00526/article/details/159814178",
+      "https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/esp32s31/esp-mosaico/user_guide.html",
+      "https://guangtao.taobao.com/product-11a29fb50f84b36cb105e28eab5c6a3e39ef596b2e58a3f52fb521d2877ab2d7.html"
+    ],
+    "pending": "用户实物丝印照片：排针孔数/排列/针序+板载还是外接麦克风版，封版前禁止按常见款倒推"
+  },
+  "carrier_silk_2026_12_29": {
+    "silk_written": "仅位置号 1-10（放大到42mil），未写引脚名",
+    "reason": "网上未查到鹿小班这三款二合一/三合一音频板的具体排针顺序与针数；只有芯片级通用脚（如MAX98357的DIN/BCLK/LRC/VIN/GND/GAIN/SD/SPK±、ES8311的MCLK/SCLK/LRCK/DIN/DOUT/SDA/SCL/CE），不能当成排针顺序写上去",
+    "pending": "需用户实物丝印照片确定针数与针名后，再改卡槽规格与丝印"
+  }
+}

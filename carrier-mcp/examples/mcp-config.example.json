@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "lceda-carrier": {
+      "command": "node",
+      "args": ["D:\\path\\to\\lceda-carrier-mcp\\server.mjs"],
+      "env": {
+        "LCEDA_PRO_EXE": "D:\\LCEDA-Pro\\lceda-pro.exe"
+      }
+    }
+  }
+}

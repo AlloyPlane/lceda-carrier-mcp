@@ -1,0 +1,584 @@
+{
+  "J1": [
+    {
+      "padNumber": "1",
+      "x": 750,
+      "seqOnModule": 22,
+      "name": "GND"
+    },
+    {
+      "padNumber": "2",
+      "x": 850,
+      "seqOnModule": 21,
+      "name": "5V"
+    },
+    {
+      "padNumber": "3",
+      "x": 950,
+      "seqOnModule": 20,
+      "name": "IO14"
+    },
+    {
+      "padNumber": "4",
+      "x": 1050,
+      "seqOnModule": 19,
+      "name": "IO13"
+    },
+    {
+      "padNumber": "5",
+      "x": 1150,
+      "seqOnModule": 18,
+      "name": "IO12"
+    },
+    {
+      "padNumber": "6",
+      "x": 1250,
+      "seqOnModule": 17,
+      "name": "IO11"
+    },
+    {
+      "padNumber": "7",
+      "x": 1350,
+      "seqOnModule": 16,
+      "name": "IO10"
+    },
+    {
+      "padNumber": "8",
+      "x": 1450,
+      "seqOnModule": 15,
+      "name": "IO9"
+    },
+    {
+      "padNumber": "9",
+      "x": 1550,
+      "seqOnModule": 14,
+      "name": "IO46"
+    },
+    {
+      "padNumber": "10",
+      "x": 1650,
+      "seqOnModule": 13,
+      "name": "IO3"
+    },
+    {
+      "padNumber": "11",
+      "x": 1750,
+      "seqOnModule": 12,
+      "name": "IO8"
+    },
+    {
+      "padNumber": "12",
+      "x": 1850,
+      "seqOnModule": 11,
+      "name": "IO18"
+    },
+    {
+      "padNumber": "13",
+      "x": 1950,
+      "seqOnModule": 10,
+      "name": "IO17"
+    },
+    {
+      "padNumber": "14",
+      "x": 2050,
+      "seqOnModule": 9,
+      "name": "IO16"
+    },
+    {
+      "padNumber": "15",
+      "x": 2150,
+      "seqOnModule": 8,
+      "name": "IO15"
+    },
+    {
+      "padNumber": "16",
+      "x": 2250,
+      "seqOnModule": 7,
+      "name": "IO7"
+    },
+    {
+      "padNumber": "17",
+      "x": 2350,
+      "seqOnModule": 6,
+      "name": "IO6"
+    },
+    {
+      "padNumber": "18",
+      "x": 2450,
+      "seqOnModule": 5,
+      "name": "IO5"
+    },
+    {
+      "padNumber": "19",
+      "x": 2550,
+      "seqOnModule": 4,
+      "name": "IO4"
+    },
+    {
+      "padNumber": "20",
+      "x": 2650,
+      "seqOnModule": 3,
+      "name": "RST"
+    },
+    {
+      "padNumber": "21",
+      "x": 2750,
+      "seqOnModule": 2,
+      "name": "3V3"
+    },
+    {
+      "padNumber": "22",
+      "x": 2850,
+      "seqOnModule": 1,
+      "name": "3V3"
+    }
+  ],
+  "J2": [
+    {
+      "padNumber": "1",
+      "x": 750,
+      "seqOnModule": 22,
+      "name": "GND"
+    },
+    {
+      "padNumber": "2",
+      "x": 850,
+      "seqOnModule": 21,
+      "name": "GND"
+    },
+    {
+      "padNumber": "3",
+      "x": 950,
+      "seqOnModule": 20,
+      "name": "IO19"
+    },
+    {
+      "padNumber": "4",
+      "x": 1050,
+      "seqOnModule": 19,
+      "name": "IO20"
+    },
+    {
+      "padNumber": "5",
+      "x": 1150,
+      "seqOnModule": 18,
+      "name": "IO21"
+    },
+    {
+      "padNumber": "6",
+      "x": 1250,
+      "seqOnModule": 17,
+      "name": "IO47"
+    },
+    {
+      "padNumber": "7",
+      "x": 1350,
+      "seqOnModule": 16,
+      "name": "IO48"
+    },
+    {
+      "padNumber": "8",
+      "x": 1450,
+      "seqOnModule": 15,
+      "name": "IO45"
+    },
+    {
+      "padNumber": "9",
+      "x": 1550,
+      "seqOnModule": 14,
+      "name": "IO0"
+    },
+    {
+      "padNumber": "10",
+      "x": 1650,
+      "seqOnModule": 13,
+      "name": "IO35"
+    },
+    {
+      "padNumber": "11",
+      "x": 1750,
+      "seqOnModule": 12,
+      "name": "IO36"
+    },
+    {
+      "padNumber": "12",
+      "x": 1850,
+      "seqOnModule": 11,
+      "name": "IO37"
+    },
+    {
+      "padNumber": "13",
+      "x": 1950,
+      "seqOnModule": 10,
+      "name": "IO38"
+    },
+    {
+      "padNumber": "14",
+      "x": 2050,
+      "seqOnModule": 9,
+      "name": "IO39"
+    },
+    {
+      "padNumber": "15",
+      "x": 2150,
+      "seqOnModule": 8,
+      "name": "IO40"
+    },
+    {
+      "padNumber": "16",
+      "x": 2250,
+      "seqOnModule": 7,
+      "name": "IO41"
+    },
+    {
+      "padNumber": "17",
+      "x": 2350,
+      "seqOnModule": 6,
+      "name": "IO42"
+    },
+    {
+      "padNumber": "18",
+      "x": 2450,
+      "seqOnModule": 5,
+      "name": "IO2"
+    },
+    {
+      "padNumber": "19",
+      "x": 2550,
+      "seqOnModule": 4,
+      "name": "IO1"
+    },
+    {
+      "padNumber": "20",
+      "x": 2650,
+      "seqOnModule": 3,
+      "name": "RX"
+    },
+    {
+      "padNumber": "21",
+      "x": 2750,
+      "seqOnModule": 2,
+      "name": "TX"
+    },
+    {
+      "padNumber": "22",
+      "x": 2850,
+      "seqOnModule": 1,
+      "name": "GND"
+    }
+  ],
+  "numbered": [
+    {
+      "des": "J3",
+      "padNumber": "1",
+      "x": 250,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "2",
+      "x": 350,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "3",
+      "x": 450,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "4",
+      "x": 550,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "5",
+      "x": 650,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "6",
+      "x": 750,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "7",
+      "x": 850,
+      "y": -2580
+    },
+    {
+      "des": "J3",
+      "padNumber": "8",
+      "x": 950,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "6",
+      "x": 2050,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "5",
+      "x": 1950,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "4",
+      "x": 1850,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "3",
+      "x": 1750,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "2",
+      "x": 1650,
+      "y": -2580
+    },
+    {
+      "des": "J4",
+      "padNumber": "1",
+      "x": 1550,
+      "y": -2580
+    },
+    {
+      "des": "J6",
+      "padNumber": "10",
+      "x": 1050,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "9",
+      "x": 950,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "8",
+      "x": 850,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "7",
+      "x": 750,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "6",
+      "x": 650,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "5",
+      "x": 550,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "4",
+      "x": 450,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "3",
+      "x": 350,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "2",
+      "x": 250,
+      "y": -4120
+    },
+    {
+      "des": "J6",
+      "padNumber": "1",
+      "x": 150,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "10",
+      "x": 2450,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "9",
+      "x": 2350,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "8",
+      "x": 2250,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "7",
+      "x": 2150,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "6",
+      "x": 2050,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "5",
+      "x": 1950,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "4",
+      "x": 1850,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "3",
+      "x": 1750,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "2",
+      "x": 1650,
+      "y": -4120
+    },
+    {
+      "des": "J7",
+      "padNumber": "1",
+      "x": 1550,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "10",
+      "x": 3850,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "9",
+      "x": 3750,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "8",
+      "x": 3650,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "7",
+      "x": 3550,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "6",
+      "x": 3450,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "5",
+      "x": 3350,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "4",
+      "x": 3250,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "3",
+      "x": 3150,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "2",
+      "x": 3050,
+      "y": -4120
+    },
+    {
+      "des": "J8",
+      "padNumber": "1",
+      "x": 2950,
+      "y": -4120
+    },
+    {
+      "des": "J5",
+      "padNumber": "8",
+      "x": 3455,
+      "y": -2330.6
+    },
+    {
+      "des": "J5",
+      "padNumber": "7",
+      "x": 3455,
+      "y": -2999.4
+    },
+    {
+      "des": "J5",
+      "padNumber": "6",
+      "x": 3255,
+      "y": -2330.6
+    },
+    {
+      "des": "J5",
+      "padNumber": "5",
+      "x": 3255,
+      "y": -2999.4
+    },
+    {
+      "des": "J5",
+      "padNumber": "4",
+      "x": 3055,
+      "y": -2330.6
+    },
+    {
+      "des": "J5",
+      "padNumber": "3",
+      "x": 3055,
+      "y": -2999.4
+    },
+    {
+      "des": "J5",
+      "padNumber": "2",
+      "x": 2855,
+      "y": -2330.6
+    },
+    {
+      "des": "J5",
+      "padNumber": "1",
+      "x": 2855,
+      "y": -2999.4
+    }
+  ]
+}

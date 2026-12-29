@@ -1,0 +1,25 @@
+{
+  "kind": "circuit-block",
+  "id": "ldo-5v-to-3v3",
+  "name": "5V转3.3V电源区块（草稿：脚号待查真实器件后核对）",
+  "silkTitle": "5V-3V3",
+  "verifiedLevel": "L0-reference",
+  "lcscVerified": false,
+  "unverifiedNote": "参考图未实测",
+  "sizeMm": [20, 14],
+  "footprintNotes": "输入输出电容紧贴稳压芯片；lcsc 为占位，U 的 1/2/3 脚号只是占位（常见 SOT-23 LDO 假设 1=GND 或 IN 需按真实型号核对），脚号待查真实器件后核对",
+  "parts": [
+    { "ref": "U", "lcsc": "TODO_FILL_REAL_LCSC", "deviceUuid": null, "pinCount": 3, "offsetMm": [0, 0], "rotation": 0, "sizeMm": [5, 5], "labelSide": "bottom", "partDesc": "LDO 3.3V（具体型号待定，脚号未核）" },
+    { "ref": "CIN", "lcsc": "TODO_FILL_REAL_LCSC", "pinCount": 2, "offsetMm": [-6, 0], "rotation": 0, "sizeMm": [3, 3], "labelSide": "bottom", "partDesc": "输入去耦电容 10uF" },
+    { "ref": "COUT", "lcsc": "TODO_FILL_REAL_LCSC", "pinCount": 2, "offsetMm": [6, 0], "rotation": 0, "sizeMm": [3, 3], "labelSide": "bottom", "partDesc": "输出去耦电容 10uF" }
+  ],
+  "internalNets": [
+    { "name": "IN_NODE", "pins": ["U.3", "CIN.1"] },
+    { "name": "OUT_NODE", "pins": ["U.2", "COUT.1"] }
+  ],
+  "ports": [
+    { "name": "VIN", "type": "power", "direction": "in", "voltage": 5, "maxCurrentA": 0.5, "net": "IN_NODE" },
+    { "name": "OUT_3V3", "type": "power", "direction": "out", "voltage": 3.3, "maxCurrentA": 0.5, "net": "OUT_NODE" },
+    { "name": "GND", "type": "power", "direction": "bidirectional", "voltage": 0, "maxCurrentA": 0.5, "pins": ["U.1", "CIN.2", "COUT.2"] }
+  ]
+}

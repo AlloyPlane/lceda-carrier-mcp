@@ -1,0 +1,79 @@
+{
+  "kind": "circuit-block",
+  "id": "ams1117-5v-to-3v3-ind",
+  "name": "AMS1117-3.3 5V转3.3V电源区块（带指示灯）",
+  "silkTitle": "AMS1117-3V3",
+  "description": "AMS1117-3.3 SOT-223 稳压 + 输入10uF/输出10uF滤波 + 3.3V电源指示灯（LED与限流电阻中间节点为内部网络，外部不用接）。器件编号与引脚已在嘉立创4.1.148系统库核对；参考经典应用电路，未打板实测（L0-reference）。限流电阻1kΩ时3.3V下约1mA微亮指示。",
+  "verifiedLevel": "L0-reference",
+  "lcscVerified": true,
+  "unverifiedNote": "参考图未实测",
+  "sizeMm": [34, 18],
+  "parts": [
+    {
+      "ref": "U",
+      "partDesc": "AMS1117-3.3 稳压芯片 SOT-223（4脚：1=GND,2=VOUT,3=VIN,4=VOUT散热片脚）",
+      "lcsc": "C6186",
+      "deviceUuid": "9f9c6cb41c7449fd8acf96aceed2661a",
+      "pinCount": 4,
+      "offsetMm": [0, 0],
+      "sizeMm": [7.5, 7],
+      "labelSide": "bottom",
+      "labelOffsetMm": 5
+    },
+    {
+      "ref": "CIN",
+      "partDesc": "10uF 25V 0603 输入滤波电容",
+      "lcsc": "C96446",
+      "deviceUuid": "2c0b8c28991349ce9fd1ddf484d5b92d",
+      "pinCount": 2,
+      "offsetMm": [-11, 0],
+      "sizeMm": [4, 3],
+      "labelSide": "top",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "COUT",
+      "partDesc": "10uF 25V 0603 输出滤波电容",
+      "lcsc": "C96446",
+      "deviceUuid": "2c0b8c28991349ce9fd1ddf484d5b92d",
+      "pinCount": 2,
+      "offsetMm": [11, -3.5],
+      "sizeMm": [4, 3],
+      "labelSide": "top",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "R1",
+      "partDesc": "1kΩ 0805 指示灯限流电阻",
+      "lcsc": "C17513",
+      "deviceUuid": "bb42a40a4c514c729b3c2928e464ad80",
+      "pinCount": 2,
+      "offsetMm": [11, 4.5],
+      "sizeMm": [4.5, 3],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    },
+    {
+      "ref": "DLED",
+      "partDesc": "0603 红灯电源指示灯（1=K负极接GND，2=A正极经限流电阻接3.3V）",
+      "lcsc": "C965799",
+      "deviceUuid": "522b742b8a174d0d839a231cbfc2c535",
+      "pinCount": 2,
+      "offsetMm": [18, 4.5],
+      "sizeMm": [4, 3],
+      "labelSide": "bottom",
+      "labelOffsetMm": 4.5
+    }
+  ],
+  "internalNets": [
+    { "name": "IN_NODE", "pins": ["U.3", "CIN.1"] },
+    { "name": "OUT_NODE", "pins": ["U.2", "U.4", "COUT.1", "R1.1"] },
+    { "name": "GND_NODE", "pins": ["U.1", "CIN.2", "COUT.2", "DLED.1"] },
+    { "name": "LED_DRIVE", "pins": ["R1.2", "DLED.2"] }
+  ],
+  "ports": [
+    { "name": "VIN", "type": "power", "direction": "in", "voltage": 5, "maxCurrentA": 0.8, "net": "IN_NODE" },
+    { "name": "OUT_3V3", "type": "power", "direction": "out", "voltage": 3.3, "maxCurrentA": 0.5, "net": "OUT_NODE" },
+    { "name": "GND", "type": "power", "direction": "bidirectional", "voltage": 0, "maxCurrentA": 0.8, "net": "GND_NODE" }
+  ]
+}

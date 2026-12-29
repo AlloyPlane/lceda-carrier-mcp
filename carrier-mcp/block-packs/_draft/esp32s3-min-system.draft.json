@@ -1,0 +1,27 @@
+{
+  "kind": "circuit-block",
+  "id": "esp32s3-min-system",
+  "name": "ESP32-S3 核心模组最小系统（草稿：仅结构示例，脚号未核）",
+  "silkTitle": "S3-CORE",
+  "verifiedLevel": "L0-reference",
+  "lcscVerified": false,
+  "unverifiedNote": "脚号未核实",
+  "sizeMm": [30, 30],
+  "footprintNotes": "结构示例：1 个核心模组 + 2 个电源去耦电容。lcsc 为占位，pinCount 与所有脚号均为占位，待查具体模组手册后核对。模组普通 IO 脚暂不写进 pinMap 信号（保持 null），接线可用 实例id.MOD.脚号",
+  "parts": [
+    { "ref": "MOD", "lcsc": "TODO_FILL_REAL_LCSC", "deviceUuid": null, "pinCount": 41, "offsetMm": [0, 0], "rotation": 0, "sizeMm": [25.5, 18], "labelSide": "bottom", "partDesc": "ESP32-S3 模组（占位，型号与脚位待核）" },
+    { "ref": "CDEC1", "lcsc": "TODO_FILL_REAL_LCSC", "pinCount": 2, "offsetMm": [-8, 13], "rotation": 0, "sizeMm": [3, 3], "labelSide": "bottom", "partDesc": "去耦电容 0.1uF（靠近 3V3 供电脚，位置待核）" },
+    { "ref": "CDEC2", "lcsc": "TODO_FILL_REAL_LCSC", "pinCount": 2, "offsetMm": [8, 13], "rotation": 0, "sizeMm": [3, 3], "labelSide": "bottom", "partDesc": "去耦电容 10uF（靠近 3V3 供电脚，位置待核）" }
+  ],
+  "internalNets": [
+    { "name": "VCC_3V3_NODE", "pins": ["MOD.2", "CDEC1.1", "CDEC2.1"] },
+    { "name": "EN_NODE", "pins": ["MOD.3"] },
+    { "name": "IO0_NODE", "pins": ["MOD.27"] }
+  ],
+  "ports": [
+    { "name": "3V3", "type": "power", "direction": "in", "voltage": 3.3, "maxCurrentA": 0.5, "net": "VCC_3V3_NODE" },
+    { "name": "GND", "type": "power", "direction": "bidirectional", "voltage": 0, "maxCurrentA": 0.5, "pins": ["MOD.1", "CDEC1.2", "CDEC2.2"] },
+    { "name": "EN", "type": "gpio", "direction": "in", "net": "EN_NODE" },
+    { "name": "BOOT", "type": "gpio", "direction": "bidirectional", "net": "IO0_NODE" }
+  ]
+}

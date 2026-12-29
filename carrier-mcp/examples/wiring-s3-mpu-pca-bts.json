@@ -1,0 +1,28 @@
+{
+  "projectName": "示例_ESP32四卡槽插排_针序放行演示",
+  "description": "演示 ESP32 + MPU6050 + PCA9685 + BTS7960控制端子 四个卡槽与多条网络自动布线。其中三个模块针序未经实物丝印照片核实，故显式设置 allowUnverifiedPinout=true 并在 PCB 丝印标 针序待核/顺序待核。正式投产前必须按实物照片核对！",
+  "options": {
+    "allowUnverifiedPinout": true,
+    "allowProvisionalMechanics": false,
+    "autoRoute": true,
+    "silk": true,
+    "isolatedSession": true,
+    "headless": true,
+    "keepSessionOpen": false,
+    "maxBoardWidthMm": 170
+  },
+  "slots": [
+    { "id": "主控", "pack": "esp32-s3-devkitc-1-44p" },
+    { "id": "陀螺仪", "pack": "mpu6050-gy521-8p" },
+    { "id": "舵机", "pack": "pca9685-16ch-servo" },
+    { "id": "电机控制", "pack": "bts7960-ctrl-2x4" }
+  ],
+  "nets": [
+    { "name": "GND", "pins": ["主控.GND", "陀螺仪.GND", "舵机.GND", "电机控制.GND"] },
+    { "name": "VCC_3V3", "pins": ["主控.3V3", "陀螺仪.VCC", "舵机.VCC"] },
+    { "name": "I2C_SDA", "pins": ["主控.IO15", "陀螺仪.SDA", "舵机.SDA"] },
+    { "name": "I2C_SCL", "pins": ["主控.IO7", "陀螺仪.SCL", "舵机.SCL"] },
+    { "name": "RPWM", "pins": ["主控.IO4", "电机控制.RPWM"] },
+    { "name": "LPWM", "pins": ["主控.IO5", "电机控制.LPWM"] }
+  ]
+}

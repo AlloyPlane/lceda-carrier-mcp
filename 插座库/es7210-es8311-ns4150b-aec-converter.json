@@ -1,0 +1,93 @@
+{
+  "id": "es7210-es8311-ns4150b-aec-converter",
+  "kind": "converter",
+  "name": "ES7210+ES8311+NS4150B AEC CODEC模块（双麦实时打断）转换器：排针转端子",
+  "product": "ES7210+ES8311+NS4150B AEC CODEC音频模块 双麦克风语音实时打断（约32.8元，鹿小班/宏达远等多店在售，分焊接排针/不焊接版本）",
+  "module_side": {
+    "interface": "排针 2.54mm（待实物核实）",
+    "pin_count": null,
+    "arrangement": null,
+    "pin_order": null,
+    "speaker_output": "喇叭线留在模块端子/焊盘上，不进转换器、不进卡槽",
+    "mic": "双麦克风：一路拾音，另一路/参考通道搬喇叭回声参考（具体板载还是外接看实物）",
+    "pending": "排针孔数/排列/针序待实物丝印照片"
+  },
+  "converter": {
+    "top": "排母，吃模块排针（孔数排列按照片定）",
+    "bottom": "端子插针，插进插线板卡槽",
+    "note": "排针转端子，只转I2C+I2S数字信号和逻辑供电；喇叭功率线留在模块端"
+  },
+  "carrier_side": {
+    "type": "插线板卡槽：排母 2.54mm，孔数=模块排针数（待照片定）",
+    "note": "卡槽统一机械规格；电气上谁接谁由每块板的连线表定"
+  },
+  "signals_chip_level": {
+    "ES7210_四通道ADC拾音加回声参考": [
+      "SDA",
+      "SCL",
+      "MCLK",
+      "BCLK(SCLK)",
+      "WS(LRCK)",
+      "SDOUT"
+    ],
+    "ES8311_单声道编解码管播放": [
+      "SDA",
+      "SCL",
+      "MCLK",
+      "BCLK",
+      "WS",
+      "SDIN"
+    ],
+    "NS4150B_3W单声道D类功放": [
+      "PA_EN(使能，部分板引出排针)"
+    ],
+    "合并典型信号": [
+      "VCC",
+      "GND",
+      "SDA",
+      "SCL",
+      "MCLK",
+      "BCLK",
+      "WS",
+      "DIN(ES7210数据进主控)",
+      "DOUT(主控数据进ES8311)",
+      "PA_EN"
+    ],
+    "note": "两颗芯片共用I2C总线和I2S时钟（全双工）；排针实际引出哪些脚看实物，不猜"
+  },
+  "aec_principle": {
+    "白话": "喇叭说话时你插嘴它也能听见：ES7210多搬一路喇叭自己的声音当参考，主控固件拿参考把麦克风里的回声减掉",
+    "algorithm_location": "AEC抵消算法跑在ESP32-S3固件里（小智的AEC参考开关），不在模块里",
+    "warning": "NS4150B是纯模拟功放没有I2C，网上有AI文章把它写成I2C芯片是错的，不采信"
+  },
+  "electrical_rules": {
+    "logic": "3.3V逻辑，与主控共地",
+    "mclk": "这套组合MCLK必须接且是连续方波（常见256×fs）；ES7210没MCLK不工作——区别于单ES8311方案可不接MCLK",
+    "i2c_addr": "ES8311=0x18；ES7210=0x40/0x41看地址脚，上电扫描确认，别照抄别处宏",
+    "pa_en": "功放使能拉高才有声音",
+    "speaker_rule": "喇叭线留在模块端子/焊盘，绝不进卡槽（同BTS7960电机线规矩）",
+    "danger": "DIN/DOUT接反=自己听自己；采样率输入输出必须一致（小智固件assert）"
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "待实测；麦克风进声孔不被底板挡住，喇叭参考麦位置影响AEC效果"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "淘宝商品名核实存在 + 乐鑫Korvo-2官方文档/BOX-3小智适配文/ES7210调试文交叉核对芯片级信号与AEC原理",
+    "sources": [
+      "https://docs.espressif.com/projects/esp-adf/zh_CN/latest/multimedia-boards/dev-boards/user-guide-esp32-s3-korvo-2.html",
+      "https://m.blog.csdn.net/gitblog_00337/article/details/158820817",
+      "https://m.blog.csdn.net/weixin_29164497/article/details/171334471",
+      "https://blog.csdn.net/qq_15181569/article/details/171818009",
+      "https://kr.world.taobao.com/product/%E6%95%B0%E5%AD%97%E9%BA%A6%E5%85%8B%E9%A3%8E%E6%A8%A1%E5%9D%97.htm"
+    ],
+    "pending": "用户实物丝印照片：排针孔数/排列/针序+PA_EN是否引出，封版前禁止按常见款倒推"
+  },
+  "carrier_silk_2026_12_29": {
+    "silk_written": "仅位置号 1-10（放大到42mil），未写引脚名",
+    "reason": "网上未查到鹿小班这三款二合一/三合一音频板的具体排针顺序与针数；只有芯片级通用脚（如MAX98357的DIN/BCLK/LRC/VIN/GND/GAIN/SD/SPK±、ES8311的MCLK/SCLK/LRCK/DIN/DOUT/SDA/SCL/CE），不能当成排针顺序写上去",
+    "pending": "需用户实物丝印照片确定针数与针名后，再改卡槽规格与丝印"
+  }
+}

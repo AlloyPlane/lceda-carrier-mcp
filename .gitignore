@@ -1,0 +1,20 @@
+# 安装包体积很大（200MB+），不进代码仓库，通过发行版或网盘分发
+安装包/
+
+# 本机私有配置（含个人电脑路径），仓库只保留 config.local.example.json 模板
+config.local.json
+
+# 运行期临时产物：无头会话脚本、虚拟区块包、测试截图、打包暂存目录
+work/
+**/work/
+
+# 自动生成的分发压缩包（用 npm run pack-dist 可随时重新生成）
+lceda-carrier-mcp-v*.zip
+
+# 体积较大的 3D STEP 导出文件（可由工程重新导出）
+*.step
+
+# 系统与编辑器杂项
+Thumbs.db
+desktop.ini
+*.log

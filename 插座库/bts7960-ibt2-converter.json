@@ -1,0 +1,73 @@
+{
+  "id": "bts7960-ibt2-converter",
+  "kind": "converter",
+  "name": "BTS7960 (IBT-2/HW-039) 转换器：排针转端子（模块2x4排针 -> 端子插插线板卡槽）",
+  "module_side": {
+    "interface": "8Pin 控制排针 2.54mm",
+    "arrangement": "2x4（用户2026-12-29确认：8针4x2）",
+    "screw_terminals": [
+      "B+",
+      "B-",
+      "M+",
+      "M-"
+    ],
+    "terminals_rule": "电源/电机大电流线留在模块端子上，绝不进转换器、不进卡槽"
+  },
+  "converter": {
+    "top": "2x4 排母 2.54mm，吃模块的2x4排针",
+    "bottom": "插拔式端子插头 2x4(8P) 5.08mm 一只，从顶上插进插线板一体直插针座；口朝上",
+    "note": "排针转端子，只做控制信号的机械转接"
+  },
+  "carrier_side": {
+    "type": "一体插拔式端子针座 2x4(8P) 5.08mm 直插：KF2EDGKVCH-5.08-2*4P（C2975001，uuid 85f86fbacaa049d8a00be619cccdafcb）；J5单只，排距11.4mm、列距5.08mm对齐",
+    "alt": "LAIL-PTB系列无2x4 ZC；两只4P ZC(C55145028)拼排距12.7mm为备选；VTC-2*4P(C19711930)错排排距15mm不用；WC弯插口朝侧不用",
+    "orientation": "直插：插头从顶上竖直插下、口朝上（与用户认可的ZC同族）",
+    "note": "卡槽统一机械规格(孔数+排列+间距)；电气上谁接谁由每块板的连线表定"
+  },
+  "signals": [
+    "VCC",
+    "GND",
+    "RPWM",
+    "LPWM",
+    "R_EN",
+    "L_EN",
+    "R_IS",
+    "L_IS"
+  ],
+  "slot_map": "2x4各脚位置待实物丝印照片定针序",
+  "electrical_rules": {
+    "logic_voltage": "5V（3.3V逻辑兼容）",
+    "peak_current_A": 43,
+    "continuous_recommended_A": 10,
+    "ground": "逻辑GND必须与主控共地，且与B-共地",
+    "danger": "RPWM与LPWM不可同时高电平（H桥直通）；R_EN/L_EN悬空=关断"
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "常见红板约50x50带散热片，待实测；转换器只覆控制排针区域，不盖散热片"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "dfrobot花雕实测文+ CSDN TEC接线文交叉核对：8Pin控制排针+端子供电",
+    "source": "https://mc.dfrobot.com.cn/article-386021.html",
+    "pending": "排列已确认2x4；各脚针序待实物丝印照片"
+  },
+  "carrier_pad_numbering_note": "KVCH-5.08-2*4P 封装焊盘号是交叉编的：下排从左到右=1/3/5/7，上排从左到右=2/4/6/8（2026-12-29 按getState_PadNumber实测并已在丝印标出）；信号名与焊盘号的对应待用户丝印照片定",
+  "carrier_silk_signal_by_padnumber_2026_12_29": {
+    "padNumber_to_name": {
+      "1": "RPWM",
+      "2": "LPWM",
+      "3": "R_EN",
+      "4": "L_EN",
+      "5": "R_IS",
+      "6": "L_IS",
+      "7": "VCC",
+      "8": "GND"
+    },
+    "resulting_physical_view": "上排从左到右(L->R, pad 2/4/6/8) = LPWM / L_EN / L_IS / GND；下排从左到右(pad 1/3/5/7) = RPWM / R_EN / R_IS / VCC",
+    "status": "未核实（信号名顺序来自网查1..8定义 + 封装交叉脚号推得；丝印已注明 按脚号标 待照片核）",
+    "source": "https://chinese.alibaba.com/product-detail/Motor-driver-module-BTS7960-High-current-1600600014761.html 与 forum.arduino.cc 引用 1=RPWM 2=LPWM",
+    "note": "转换器2x4排母侧/模块针序也必须同步按此表排线，实物照片核对后一起改"
+  }
+}

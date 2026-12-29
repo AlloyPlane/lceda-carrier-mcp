@@ -1,0 +1,66 @@
+{
+  "id": "pca9685-16ch-servo",
+  "name": "PCA9685 16路舵机驱动板 插座（控制侧）",
+  "socket": {
+    "type": "排母 2.54mm",
+    "rows": 1,
+    "pins_per_row": 6,
+    "pitch_mm": 2.54,
+    "note": "原版两侧控制脚完全相同，可只插一侧6P，也可两侧都插更稳；舵机16x3输出留在模块上不進底板"
+  },
+  "module_body_mm": {
+    "length": 62.5,
+    "width": 25.4,
+    "note": "Adafruit原版尺寸；国产克隆板待丝印/卡尺核实"
+  },
+  "pins_control": [
+    "GND",
+    "VCC",
+    "V+",
+    "SCL",
+    "SDA",
+    "OE"
+  ],
+  "pins_usage": {
+    "minimal": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA"
+    ],
+    "note": "VCC=逻辑电平3.3/5V；V+=舵机电源5-6V独立供给，严禁与VCC混接；OE低电平使能，默认已下拉可悬空"
+  },
+  "servo_outputs": {
+    "groups": 16,
+    "pins_per_group": 3,
+    "order": [
+      "V+",
+      "GND",
+      "PWM"
+    ]
+  },
+  "keepout": {
+    "body_outline": true,
+    "note": "舵机插头从模块上方插，底板上该模块周围留插头高度空间"
+  },
+  "warning": "淘宝8元LU9685是单片机模拟版走串口，不是PCA9685，插座协议完全不同，先看丝印",
+  "verified": {
+    "date": "2026-12-29",
+    "method": "Adafruit官方产品页+pinouts页核实",
+    "source": "https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts",
+    "pending": "6P物理排列顺序待实物丝印或原版Eagle文件核实"
+  },
+  "carrier_silk_pinmap_2026_12_29": {
+    "padNumber_to_name_1_to_6": [
+      "GND",
+      "VCC",
+      "SCL",
+      "SDA",
+      "OE",
+      "V+"
+    ],
+    "status": "未核实（参考Adafruit PCA9685官方6针定义，丝印已注明 顺序待照片核）",
+    "source": "https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts",
+    "note": "网上国产板有 VCC/GND/SCL/SDA/OE/V+ 等不同排法，且我们6P卡槽本身为假设规格；必须实物照片确认"
+  }
+}

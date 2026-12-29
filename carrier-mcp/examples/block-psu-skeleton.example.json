@@ -1,0 +1,21 @@
+{
+  "_comment": "电路区块连线表示例骨架：演示 blocks + nets 写法。注意：本例引用的 ldo-5v-to-3v3 与 esp32s3-min-system 目前仅有 block-packs/_draft/ 下的 .draft.json 草稿（loadBlockPacks 不会加载草稿），且草稿内 lcsc 全部是 TODO_FILL_REAL_LCSC 占位、脚号未经真实器件手册核对，不能直接建板下单。正式使用请核对脚号并填入真实立创编号后放到 block-packs/ 顶层目录，详见 block-packs/SCHEMA.md。",
+  "projectName": "示例_电源区块骨架（未核实不可下单）",
+  "options": {
+    "allowUnverifiedPinout": true,
+    "autoRoute": true,
+    "silk": true
+  },
+  "slots": [
+    { "id": "主控", "pack": "esp32-s3-devkitc-1-44p" }
+  ],
+  "blocks": [
+    { "id": "电源1", "pack": "ldo-5v-to-3v3", "originMm": [15, 15] },
+    { "id": "核心板1", "pack": "esp32s3-min-system", "originMm": [50, 15] }
+  ],
+  "nets": [
+    { "name": "5V_IN", "pins": ["电源1.VIN", "主控.5V"] },
+    { "name": "3V3", "pins": ["电源1.OUT_3V3", "核心板1.3V3", "主控.3V3"] },
+    { "name": "GND", "pins": ["电源1.GND", "核心板1.GND", "主控.GND"] }
+  ]
+}

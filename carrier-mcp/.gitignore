@@ -1,0 +1,4 @@
+work/
+dist/
+config.local.json
+node_modules/

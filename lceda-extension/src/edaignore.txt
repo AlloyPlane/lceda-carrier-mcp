@@ -1,0 +1,6 @@
+/.git/
+/build/
+/src/
+/scripts/
+/node_modules/
+/package.json
