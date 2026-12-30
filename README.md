@@ -23,6 +23,18 @@ AI 只需要写一份 **连线表 JSON**（写清楚用哪些模块/区块、哪
 
 ## 2. 一分钟快速开始
 
+### 一句话安装（像装插件一样，推荐）
+
+把下面这句话原样发给你的 AI（Qoder、Qoder CN、dsh / DeepSeek Harness、Claude Code、Cursor 等都行），它会自己拉代码、把 **MCP 服务（工具箱）** 和 **Skill（作业说明书）** 一起装好并跑离线自检：
+
+```text
+帮我安装嘉立创扩展板出板工具箱：https://github.com/AlloyPlane/lceda-carrier-mcp 。请先读仓库根目录的 INSTALL.md，按里面针对你当前客户端的说明把 MCP 服务和 Skill 都装好，跑完离线自检后告诉我怎么开始画板。
+```
+
+- **Qoder / Qoder CN 还能走官方插件包**（自带 `${QODER_NODE_RUNTIME}`，**电脑不用预装 Node**）：直接下载[预构建插件 ZIP](https://github.com/AlloyPlane/lceda-carrier-mcp/releases/latest/download/lceda-carrier-qoder-plugin.zip)，用官方安装器本地安装（`install_extension`，`source:"local"`、`kind:"plugin"`），或自己跑 `npm run build:qoder-plugin` 打包。插件内含 7 工具、3 提示词、元器件常识 `resources` 和 `skills/lceda-carrier`。
+- **dsh / 其它客户端**也可在拉下仓库后跑 `node install.mjs --client dsh`（或 `qoder-cn` / `claude-code` / `cursor`）：dsh 会安全合并 `$DSH_HOME/cordis.patch.yml` 的 `@deepseek-ai/dsh-mcp-client` 桥接段并把 Skill 放进 `$DSH_HOME/skills/lceda-carrier/`。脚本自动备份、支持 `--dry-run` 预览和 `--uninstall` 卸载还原。
+- 详细步骤、各客户端的专属一句话与卸载方法全在 [`INSTALL.md`](./INSTALL.md)。源码方式运行仍需 Node.js ≥ 18。
+
 ### 方式 A：一行命令直接跑（免 clone，走 GitHub）
 
 查内置模块包货架（第一次运行 `npx` 会自动从 GitHub 拉取缓存）：
@@ -87,7 +99,7 @@ git clone https://github.com/AlloyPlane/lceda-carrier-mcp.git
 }
 ```
 
-接入后 AI 会获得 7 个工具（列货架、查环境、校验连线表、生成 PCB 等）和 3 个预置工作流程提示词，开箱即用。
+接入后 AI 会获得 7 个工具（列货架、查环境、校验连线表、生成 PCB 等）和 3 个预置工作流程提示词，开箱即用。另挂载了元器件基础常识 MCP `resources`（资源通道，不占工具/提示词名额），核心接线铁律已自动注入服务指令，完整手册也可离线阅读 `carrier-mcp/COMPONENT-GUIDE.md`。
 
 ---
 
@@ -158,8 +170,10 @@ node carrier-mcp/cli.mjs build --plan 你的plan文件.json --allow-unverified -
 ## 6. 文档导航与开源许可
 
 - **详细使用手册、连线表完整字段规范、7 个工具说明与踩坑记录**：[`carrier-mcp/README.md`](./carrier-mcp/README.md)
+- **一句话安装与多客户端安装/卸载手册**：[`INSTALL.md`](./INSTALL.md)
 - **给 AI 看的标准操作手册（AGENT-PROMPT）**：[`carrier-mcp/AGENT-PROMPT.md`](./carrier-mcp/AGENT-PROMPT.md)
 - **电路制造与布局规划准则（优先级裁决、端口净空、电源布线、下单清单）**：[`carrier-mcp/DESIGN-RULES.md`](./carrier-mcp/DESIGN-RULES.md)
+- **元器件基础与接线常识手册（白话选型、极性、功率、电平匹配，亦挂载为 MCP resources）**：[`carrier-mcp/COMPONENT-GUIDE.md`](./carrier-mcp/COMPONENT-GUIDE.md)
 - **电路区块包 JSON 规范**：[`carrier-mcp/block-packs/SCHEMA.md`](./carrier-mcp/block-packs/SCHEMA.md)
 - **社区贡献指南**：[`carrier-mcp/community-packs/CONTRIBUTING.md`](./carrier-mcp/community-packs/CONTRIBUTING.md)
 

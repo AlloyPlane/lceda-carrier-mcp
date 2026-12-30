@@ -169,7 +169,7 @@ check('validate 两个新示例 ok:true，输出含 electricalChecks 数组，�
   const bs = (slim.json.blockSummary || [])[0] || {};
   assert(Array.isArray(bs.appliedOmitGroups) && bs.appliedOmitGroups.includes('led-indicator'), '应应用 omitGroups led-indicator: ' + JSON.stringify(bs.appliedOmitGroups));
   assert(bs.appliedPartShiftMm && Array.isArray(bs.appliedPartShiftMm.JUSB) && bs.appliedPartShiftMm.JUSB[1] === -1, '应应用 partShiftMm JUSB [0,-1]: ' + JSON.stringify(bs.appliedPartShiftMm));
-  assert(Array.isArray(slim.json.layoutChecks) && slim.json.layoutChecks.length === 0, 'lm2596-slim 不应有布局提醒: ' + JSON.stringify(slim.json.layoutChecks));
+  assert(Array.isArray(slim.json.layoutChecks) && slim.json.layoutChecks.filter((c) => c && c.code !== 'POWER_TRACE_WIDTH').length === 0, 'lm2596-slim 不应有布局提醒: ' + JSON.stringify(slim.json.layoutChecks));
 
   const cas = runCli(['validate', '--plan', path.join(ROOT, 'examples', 'wiring-psu-cascade.json'), '--allow-unverified']);
   assert(cas.code === 0 && cas.json && cas.json.ok === true, `psu-cascade 应 ok:true code=${cas.code} out=${cas.stdout.slice(0, 400)}`);

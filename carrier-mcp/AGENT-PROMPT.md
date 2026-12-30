@@ -97,6 +97,26 @@ LM2596 这类降压（Buck）电路布局好坏直接决定发热、噪声和稳
   - 过孔（连接不同层的孔）：常用 **内孔 0.3mm / 外径 0.5mm**
   - 插件（通孔）焊盘焊环宽度：**≥0.25mm**
 
+## 0.9 元器件基础常识与 MCP 资源（不烧板底线）
+- **核心铁律已自动注入，不用手抄**：MCP 握手（`initialize`）返回的 `instructions` 里已自动包含“元器件接线常识铁律”（电阻/电容三位码单位差异、电解电容与二极管极性、LED 限流电阻公式、电容耐压余量、续流二极管方向、I2C 上拉与地址冲突、3.3V/5V 电平匹配与 UART 共地交叉、去耦贴电源脚、LDO 发热公式、电感饱和电流余量），照着执行即可，不需要把整本手册抄进上下文。
+- **按需读取资源（resources，MCP 的文档读取通道，不占 7 个工具与 3 个提示词名额）**：
+  - 先调 `resources/list` 查看全部可用资源（每项含 `uri`、`name`、`description`）。
+  - 再调 `resources/read`，传 `{ "uri": "..." }`，返回 `result.contents[0].text`（Markdown 文本）。
+  - **整本 URI**：`lceda-carrier://guide/component-basics`（顶部附分章 URI 目录 + 手册全文，仅在你需要系统查多个主题时读整本，省上下文优先读单章）。
+  - **分章 URI**（只读需要的主题）：
+    | 分章主题 | URI | 覆盖内容 |
+    | --- | --- | --- |
+    | 电阻 | `lceda-carrier://guide/component-basics/resistors` | `103`/`472`/`4R7` 丝印码、0603/0805/1206 功率、P=I²R 发热、上下拉与 IO 限流 |
+    | 电容 | `lceda-carrier://guide/component-basics/capacitors` | `104`/`103`/`105` pF 换算、耐压 1.5~2 倍余量、X7R 直流偏压掉容、铝电解极性、去耦与浪涌 |
+    | 封装 | `lceda-carrier://guide/component-basics/packages` | 0402~1206 英制/公制对照、SOT-223/SOT-23/TO-220/SOP-8 尺寸散热、同名封装脚序核对 |
+    | 二极管与 LED | `lceda-carrier://guide/component-basics/diodes-led` | 整流 vs 肖特基、阴极环带、LED 限流电阻公式 R=(V−Vf)/I、蓝白灯低压差点灯坑 |
+    | 三极管与 MOS 管 | `lceda-carrier://guide/component-basics/transistors-mos` | NPN 低边开关与基极电阻、Vgs(th) 阈值误区与逻辑电平 MOS、感性负载续流二极管方向 |
+    | 电感与磁性件 | `lceda-carrier://guide/component-basics/inductors` | µH 丝印码与电阻区别、饱和电流 Isat/温升电流、Buck 电感 ≥1.2 倍余量、磁珠与共模电感 |
+    | 电源与稳压 | `lceda-carrier://guide/component-basics/power-supply` | LDO vs Buck、P=(Vin−Vout)×I 发热与铜皮散热、去耦距离、PPTC/防反接、大电流粗线 |
+    | 通信与电平 | `lceda-carrier://guide/component-basics/signal-buses` | 3.3V/5V 电平转换、I2C 上拉到对应 VCC/开漏/地址冲突、SPI 三态片选、UART 交叉共地 |
+    | 晶振与烧板清单 | `lceda-carrier://guide/component-basics/crystal-mistakes` | 晶振布局负载电容、7 类常见烧板不工作原因（含 USB 5V 倒灌）、layoutChecks/electricalChecks 机器检查对照 |
+- **离线阅读**：如果客户端不支持 MCP `resources`，也可以直接读包内文件 `carrier-mcp/COMPONENT-GUIDE.md`（路径相对仓库根目录，或相对 `carrier-mcp` 目录为 `COMPONENT-GUIDE.md`）。
+
 ## 1. 严格按这 5 步执行
 1. **体检**：调 `check_environment`，确认 `ok: true`，看 `exePath` 指向正确的嘉立创 `lceda-pro.exe`（推荐 4.1.148 或更高版本），并看 `aliveSessions`（不要把活只丢进别人正开着的会话）。失败就先检查环境变量 `LCEDA_PRO_EXE` 或包根目录 `config.local.json`。
 2. **查货架、选现成包（不要编脚序、不要编料号）**：

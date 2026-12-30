@@ -1,6 +1,6 @@
 {
   "name": "lceda-carrier-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "嘉立创EDA专业版 插排扩展板 / 电路区块集成板 自动生成 MCP 服务与 CLI（纯 Node.js 零外部依赖，支持 MCP 工具+提示词模板、电路区块复用、自动布线与逐焊盘核对）",
   "type": "module",
   "main": "server.mjs",

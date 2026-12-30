@@ -280,8 +280,23 @@ M3 指公称直径 3mm 的常见公制螺丝，DIY 和 3D 打印外壳最常用�
 | `PORT_EDGE_SETBACK` | USB / DC 插座离它所朝板边**缩得太靠里**：接口盒边缘到板边的距离超过了“**边距 + 4mm**”（例如 `boardMarginMm` 设 10mm 时，缩到离板边 14mm 以外），有插不到底风险。 | 用 `originMm` 把母座往对应板边方向挪近，或结合第 2.4 节让金属前嘴适当探出 0.5~1mm（下单前人工调板框）。 |
 | `INSTANCE_BOX_OVERLAP` | 不同零件的外接盒（bounding box）重叠达到 **≥ 1mm**，存在物理叠罗汉或贴片机打架风险。 | 调大 `gapXMm` / `gapYMm`，或手动给其中一方指定不重叠的 `originMm`。 |
 | `LAYOUT_SPRAWL` | 边距或间距参数设得过大，或板面**填充率过低**导致布局松散、大电流回路被迫绕远路。 | 减小过大的 `boardMarginMm` / `gapXMm` / `gapYMm`，或把彼此相关的接口和区块聚拢一些。 |
+| `DECOUPLING_CAP_FAR` | 小去耦/滤波电容（100nF、0.1uF、0.01uF、10uF 陶瓷或盒边 ≤8mm 的非电解电容）离它**共享供电网络和 GND 网络**的芯片太远：挑最近的匹配芯片算**外接盒边到边最短距离**，**> 8mm** 才报（无网络信息时仅在同槽位只有唯一候选芯片时才退化配对）。LM2596 的 `CIN_HF` 默认盒边间距约 3.0mm，AMS1117 的 `CIN`/`COUT`（10uF）默认约 5.25mm，默认摆位都不报。 | 用 `partShiftMm`（区块内单轴位移，≤20mm）把去耦电容挪到芯片电源脚旁 3~5mm 内，保持高频电流回路短，挪完重跑 `validate_wiring_table` 看是否重叠。 |
+| `ELECTROLYTIC_NEAR_HOT` | 怕热铝电解电容（`partDesc` 含“电解”）离发热功率芯片（`U` 开头且 ≥3 脚，或描述含芯片/稳压/降压）太近：**全板范围**（含跨区块紧挨）盒边最短距离 **< 5mm** 报，等于或大于 5mm 不报；每个铝电解最多报一次（取最近热源）。LM2596 的 `CIN`/`COUT` 默认距 `U` 约 5.5mm / 12.0mm，默认不报。 | 用 `partShiftMm` 或 `originMm` 把铝电解往远离热源方向挪开（盒边 ≥5mm），尽量放在冷侧/上风向。 |
+| `POWER_TRACE_WIDTH` | 大电流电源/地网络线宽提醒：按网络所连端口（`ports` / `blockPorts`）声明的 `maxCurrentA` **最大值**保守估算电流（不做多口简单累加，避免 GND 虚高刷屏）。只考虑电源类网络（名字含 `5V`/`12V`/`VCC`/`VIN`/`VOUT`/`GND`/`VBAT`/`3V3`/`DC_` 等，或连到 `type:'power'` 端口；IO/SDA/SCL/TX/RX/PWM 等信号网络不报）。非 GND 电源网 **≥ 1A** 才报；**GND 网 ≥ 1.5A 才报且整板最多 1 条**；每次校验总共最多 **5 条**（按电流从大到小取前 5），同一网络只报一次。 | 按 `hint` 给的参考最小线宽在嘉立创 EDA 里只加宽该网**主干**并复跑 DRC。这是提醒不是错误：例如 LM2596 单独实例按 2.5A 端口声明会在 `5V_OUT`（以及 `DC_IN`、`GND`）上给出 1.5mm 建议，`ok` 仍为 `true`。 |
 
-**关闭开关**：如果某个特殊板型（例如故意超宽间距的双拼转接板）不想收到这几类提醒，可在连线表顶层 `options` 里设置 `"portCheck": false`，关闭上述端口/布局几何检查（其它安全硬拦截不受影响）。
+**三条新检查的阈值细节与性质**：
+
+- 它们全部只产出 `severity: "warn"`，同步进 `layoutChecks` 和 `warnings`（格式为 `message + "（建议：" + hint + "）"`），**绝不改 `ok`、`errors`、`issues`**。
+- 线宽建议按常见 FR-4 板 **1oz 铜厚**（铜箔厚度约 35µm，1oz 指 1 盎司铜箔铺 1 平方英尺后的厚度）**外层走线保守估算**，档位向上取档：1A→0.6mm、1.5A→1.0mm、2A→1.2mm、2.5A→1.5mm、3A→2.0mm（>3A 按 1.0mm/A 斜率外推）。这只是**参考下限**，过孔/焊盘逃逸处的细瓶颈段也要人工核对。
+
+**关闭开关**：
+
+- `options.portCheck: false`：**总开关**，关闭全部布局提醒（整个 `computeLayoutChecks` 不再运行，`layoutChecks` 为空，端口净空、重叠、松散与上述三类提醒全部关闭；安全硬拦截与电气核算不受影响）。
+- `options.traceWidthCheck: false`：**只**单独关闭 `POWER_TRACE_WIDTH` 线宽提醒，其余布局提醒（包括 `DECOUPLING_CAP_FAR`、`ELECTROLYTIC_NEAR_HOT`）照常工作。在连线表 `plan.options` 里设或在直接调 `computeLayoutChecks` 的第 4 参 `opts` 里设，任一明确为 `false` 即关闭。
+
+**为什么电源线宽只给建议值、不默认在自动布线后暴力加宽**：
+
+自动布线（auto-router，EDA 自动给飞线铺铜走线的功能）走出来的线间距本来就很密。实测教训是：如果默认在自动布线后把所有 5V 网络统一粗暴加宽到 35mil（mil 即密耳，1mil = 0.0254mm，35mil ≈ 0.89mm），DRC clearance（安全间距，导线与相邻铜皮/焊盘之间必须留够的最小绝缘距离）告警会从 **3 条暴涨到 59 条**——线宽一粗，本来就窄的线距全被吃掉了。所以本项目**不做默认自动布线后暴力加宽**（也不改默认线宽生成逻辑），改为由离线的 `POWER_TRACE_WIDTH` 提醒给出精确的主干建议线宽（mm）。正确做法是：参考提醒，在嘉立创 EDA 里只挑大电流主干段加宽，再复跑 DRC 确认线距没违规。脚本核对时常用接口：`pcb_Drc.check(true,false,true)`（运行 DRC 检查并返回结果，可按违规类型分组统计数量，先看 clearance 类有没有暴涨）和 `pcb_PrimitiveLine.modify(线段id, { lineWidth: mil值 })`（修改指定线段图元的线宽，注意单位是 mil 不是 mm，换算：mm × 39.37 ≈ mil）。
 
 ### 5.3 电气核算提醒 `electricalChecks`（只提醒、不阻断 `ok`）
 

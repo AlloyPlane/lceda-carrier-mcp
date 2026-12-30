@@ -320,7 +320,7 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
   if (slotResolved.length && opts.portCheck !== false) {
     try {
       const layout = computeLayout(p, slotResolved, opts);
-      const lc = computeLayoutChecks(p, slotResolved, layout, opts);
+      const lc = computeLayoutChecks(p, slotResolved, layout, { ...opts, resolvedNets: resolved.resolvedNets });
       layoutChecks = Array.isArray(lc.layoutChecks) ? lc.layoutChecks : [];
       if (Array.isArray(lc.warnings)) warnings.push(...lc.warnings);
     } catch {

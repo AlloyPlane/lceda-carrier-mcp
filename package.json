@@ -1,6 +1,6 @@
 {
   "name": "lceda-carrier-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "嘉立创EDA专业版 插排扩展板 / 电路区块集成板 自动生成 MCP 服务与 CLI（纯 Node.js 零外部依赖，支持原理图+PCB+自动布线+逐焊盘核对）",
   "type": "module",
   "main": "carrier-mcp/server.mjs",
@@ -19,12 +19,18 @@
     "carrier-mcp/README.md",
     "carrier-mcp/AGENT-PROMPT.md",
     "carrier-mcp/DESIGN-RULES.md",
+    "carrier-mcp/COMPONENT-GUIDE.md",
+    "install.mjs",
+    "INSTALL.md",
+    "skills/",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "typecheck": "node tools/typecheck.mjs",
-    "test:light": "node carrier-mcp/test/light-check.mjs"
+    "test:light": "node carrier-mcp/test/light-check.mjs",
+    "build:qoder-plugin": "node carrier-mcp/scripts/build-qoder-plugin.mjs",
+    "test:install": "node carrier-mcp/test/plugin-packaging-unit.mjs && node carrier-mcp/test/install-script-unit.mjs"
   },
   "engines": {
     "node": ">=18"

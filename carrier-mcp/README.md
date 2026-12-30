@@ -106,6 +106,16 @@
 - `initialize.instructions`：MCP 握手时服务端自动下发给 AI 的中文开工说明（两类货架怎么查、5 步流程、大电流红线、诚实验收标准）。任何兼容 MCP 的客户端连上就能读到。
 - `prompts/list` 与 `prompts/get` 提供 3 个预置工作流程模板：`carrier-board-workflow`（插排拼板）、`block-board-workflow`（电路区块集成板）、`repair-wiring-errors`（按 `issues` 最小改动修连线表）。
 
+### 元器件基础常识 MCP resources（资源通道）
+
+本服务额外挂载了 MCP **`resources`**（MCP 协议的资源读取能力，在 `initialize` 的 `capabilities.resources` 中声明），提供 `resources/list` 与 `resources/read` 两个标准方法；**原有 7 个工具、3 个提示词数量完全不变**。
+
+- **手册文件位置**：`carrier-mcp/COMPONENT-GUIDE.md`（仓库内也可直接离线打开阅读，白话讲解电阻/电容/封装/二极管 LED/三极管 MOS/电感/电源 LDO 与 Buck/I2C SPI UART 电平匹配/晶振与烧板清单）。
+- **整本手册 URI**：`lceda-carrier://guide/component-basics`（顶部附分章 URI 目录，正文为手册全文，`mimeType: text/markdown`）。
+- **分章资源**：`resources/list` 会列出整本 + 9 个分章（URI 形如 `lceda-carrier://guide/component-basics/resistors`、`.../capacitors` 等），用 `resources/read` 传 `{"uri": "..."}` 只读需要的章节，节省上下文。
+- **自动注入的铁律**：`initialize.instructions` 里已自动加入“元器件接线常识铁律”和手册资源指引，客户端连上即生效。
+- **跨工作目录可用**：服务内部按自身文件位置（`import.meta.url`）定位手册，不依赖启动时的 `cwd`，客户端从任意目录启动都能读到。
+
 ### 标准调用顺序（强烈建议智能体严格照做）
 
 1. `check_environment` → 确认 `ok: true` 且 `packCount` / `blockPackCount` 符合预期。

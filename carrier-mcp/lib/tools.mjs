@@ -97,7 +97,7 @@ export const TOOLS = [
   },
   {
     name: 'list_block_packs',
-    description: '【第2步B：查货架-电路区块】列出可复用的电路区块包（直接把现成芯片+外围电容电阻焊在主板上的成熟小电路，如 LDO=低压差线性稳压器，靠把多余电压变成热量来稳压 电源区块）。优先复用现成电路区块，但不是把整块板死搬硬套：先读每个区块的 `designGuide`（原理、每个零件为什么存在、绝不能省的功率回路、超范围怎么派生改型）和 `removableGroups`（允许整组省掉的功能支路）。连线表 `blocks` 实例除 `originMm`/`rotation` 外，还支持 `omitGroups:[组名]` 安全省掉非必要支路（如指示灯、用不到的 USB 口），`partShiftMm:{零件ref:[dx,dy]}`（单位mm，单轴≤20mm）微调内部零件位置适配外壳且不改电气连线；若需求超出现成电压/电流/接口能力，按 `designGuide.adaptScenarios` 的原理新建派生区块包 JSON 用 `blockPacksDirs` 加载，不要乱改功率主件或硬套型号。', // @接口
+    description: '【第2步B：查货架-电路区块】列出可复用的电路区块包（直接把现成芯片+外围电容电阻焊在主板上的成熟小电路，如 LDO=低压差线性稳压器，靠把多余电压变成热量来稳压 电源区块）。优先复用现成电路区块，但不是把整块板死搬硬套：先读每个区块的 `designGuide`（原理、每个零件为什么存在、绝不能省的功率回路、超范围怎么派生改型）和 `removableGroups`（允许整组省掉的功能支路）。连线表 `blocks` 实例除 `originMm`/`rotation` 外，还支持 `omitGroups:[组名]` 安全省掉非必要支路（如指示灯、用不到的 USB 口），`partShiftMm:{零件ref:[dx,dy]}`（单位mm，单轴≤20mm）微调内部零件位置适配外壳且不改电气连线；若需求超出现成电压/电流/接口能力，按 `designGuide.adaptScenarios` 的原理新建派生区块包 JSON 用 `blockPacksDirs` 加载，不要乱改功率主件或硬套型号。元器件选型/极性/电平匹配常识可通过 MCP resources 读取 lceda-carrier://guide/component-basics。', // @接口
     inputSchema: {
       type: 'object',
       properties: {

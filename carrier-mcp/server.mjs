@@ -3,6 +3,7 @@
 // Supports both newline-delimited JSON and Content-Length framed messages.
 
 import { TOOLS } from './lib/tools.mjs';
+import { listComponentResources, readComponentResource, CORE_COMPONENT_RULES } from './lib/componentGuide.mjs';
 
 const PROTOCOL_VERSION_FALLBACK = '2024-11-05';
 const toolMap = new Map(TOOLS.map((t) => [t.name, t]));
@@ -14,9 +15,10 @@ const SERVER_INSTRUCTIONS = [ // @接口
   '复用铁律（插排整块复用，电路按原理复用）：插排卡槽（slots）机械尺寸和针序已固定在模块上，整块直接复用；电路区块（blocks）是原理级复用，不是死搬整块板——先读 list_block_packs 返回的 designGuide（工作原理、零件作用、绝不能省的功率底线），再按需裁剪或微调：omitGroups 只能从该包 removableGroups 白名单选组名，partShiftMm:{零件ref:[dx,dy]}（单轴≤20mm）只挪内部零件位置不改电气连线，配合 originMm/rotation 摆位并看 layoutChecks 复核。', // @接口
   '电路底线铁律：绝不删续流二极管、输入电容等功率主件，不把 LM2596S-5.0 这类固定电压芯片硬改输出电压（固定版反馈分压已固化在芯片内部），也不编造 LCSC（立创商城元器件编号）或脚序。电压/电流/接口需求超出区块能力时，按 designGuide.adaptScenarios 的原理思路新建派生区块包 JSON（放自定义目录用 blockPacksDirs 加载，标 verifiedLevel:"L0-reference" 参考图未实测），重新核实真实 LCSC 与封装脚序；拿不准绝不硬编。', // @接口
   '电气核算铁律：validate_wiring_table / build_carrier_pcb 会把电气核算提醒放在 electricalChecks（结构化）和 warnings（人话）里，共四类——VOLTAGE_MISMATCH 电压对不上或接进地线、CURRENT_BUDGET_EXCEEDED 用电口电流合计超过电源口、INPUT_WINDOW_EXCEEDED 输入电压超出端口建议窗口 voltageRangeV、THERMAL_DISSIPATION 线性稳压器满载发热超 thermalModel 上限（P=(Vin−Vout)×Iout，如 AMS1117 5V→3.3V 满 0.5A 约 0.85W）。这些提醒只提醒不阻断 ok，但必须按 hint 改接法或降额并向用户说明，不要硬接（options.electricalCheck:false 可关闭）。派生改型先让用户在命令行跑 node carrier-mcp/cli.mjs derive-block --from <区块id> --id <新id> 生成草稿脚手架与核对清单（默认放 _draft 不会被加载），改好并核实 LCSC/脚序后移到自定义目录用 blockPacksDirs 加载。', // @接口
+  ('元器件接线常识铁律：' + CORE_COMPONENT_RULES.join('')) + '完整元器件常识手册与分章说明已挂载为 MCP resources（可用 resources/list 查看，整本 URI 为 lceda-carrier://guide/component-basics，也可按分章 URI 只读需要的主题）。', // @接口
   '标准流程：1) check_environment 体检；2) list_slot_packs 和/或 list_block_packs 挑现成的包（不要编造型号或脚序）；3) 写连线表（slots 放卡槽、blocks 放区块实例 {id, pack}，nets 用对象简写 {"网络名":["实例.端口或信号",...]} 最省事）调 validate_wiring_table；4) 若 ok=false，按 issues 里的 path/code/options/hint 只改出错字段重试（最多3轮，别整份重写）；5) 调 build_carrier_pcb 出板（默认独立隐藏会话，绝不占用或改动用户当前打开的工程窗口）。',
   '布局与制造铁律1（写表前先规划布局，别只会从左到右流式排）：先确认线从哪边插、电从哪进、板子往哪固定、装什么外壳。对外接口开口朝板外贴对应板边，插拔开口正前方留净空走廊（keepout，走廊内不放其它器件）：USB-A 建议 ≥15mm、USB-C ≥12mm、KF301 螺丝端子接线/螺丝刀侧 ≥12mm、DC 圆头 ≥15mm。USB/DC 插公头母座壳体前嘴建议探出板边约 0.5~1mm（焊盘留板内；本工具自动板框为矩形，探出需下单前在 EDA 内微调核对）。可用槽位/区块实例的 originMm:[x,y]（单位 mm）和必要时 rotation 规划贴边位置。',
-  '布局与制造铁律2（优先级、电源与警告处理）：冲突优先级从高到低：接口/外壳/安装孔位置 ＞ 安全间距 ＞ 电源换流回路与陶瓷旁路电容贴紧芯片 ＞ GND 整片铺铜不乱割地 ＞ 怕热件（铝电解/晶振）远离热源 ≥5mm ＞ 功能分区聚拢 ＞ DFM 好焊朝向统一 ＞ 对齐美观（美观优先级最低，不能压倒前面任何一级）。Buck 换流回路是 输入电容→芯片开关→续流二极管→回输入电容，二极管和高频陶瓷电容贴芯片，SW 开关节点铜面别铺大，铝电解电容离热源 ≥5mm 放上游冷侧。validate_wiring_table 和 build_carrier_pcb 返回的 warnings 和 layoutChecks 会有端口前方遮挡（PORT_FRONT_BLOCKED）、插座缩在板内（PORT_EDGE_SETBACK）、外框重叠（INSTANCE_BOX_OVERLAP）、布局过散（LAYOUT_SPRAWL）等几何提醒——这些提醒不影响 ok，但出板前必须处理或向用户解释；要在 validate_wiring_table 通过（ok:true）后就检查布局警告、优先用 originMm 调整后，再 build_carrier_pcb。丝印极性/脚名放在塑料壳投影外可见处、不压焊盘；本工具自动板框不自动放 M3 安装孔，提醒用户按外壳需要补孔。更完整手册见包内 carrier-mcp/DESIGN-RULES.md（相对 MCP 目录 DESIGN-RULES.md）。', // @接口
+  '布局与制造铁律2（优先级、电源与警告处理）：冲突优先级从高到低：接口/外壳/安装孔位置 ＞ 安全间距 ＞ 电源换流回路与陶瓷旁路电容贴紧芯片 ＞ GND 整片铺铜不乱割地 ＞ 怕热件（铝电解/晶振）远离热源 ≥5mm ＞ 功能分区聚拢 ＞ DFM 好焊朝向统一 ＞ 对齐美观（美观优先级最低，不能压倒前面任何一级）。Buck 换流回路是 输入电容→芯片开关→续流二极管→回输入电容，二极管和高频陶瓷电容贴芯片，SW 开关节点铜面别铺大，铝电解电容离热源 ≥5mm 放上游冷侧。validate_wiring_table 和 build_carrier_pcb 返回的 warnings 和 layoutChecks 会有端口前方遮挡（PORT_FRONT_BLOCKED）、插座缩在板内（PORT_EDGE_SETBACK）、外框重叠（INSTANCE_BOX_OVERLAP）、布局过散（LAYOUT_SPRAWL）等几何提醒——这些提醒不影响 ok，但出板前必须处理或向用户解释；要在 validate_wiring_table 通过（ok:true）后就检查布局警告、优先用 originMm 调整后，再 build_carrier_pcb。丝印极性/脚名放在塑料壳投影外可见处、不压焊盘；本工具自动板框不自动放 M3 安装孔，提醒用户按外壳需要补孔。更完整手册见包内 carrier-mcp/DESIGN-RULES.md（相对 MCP 目录 DESIGN-RULES.md）。布局提醒还包括去耦电容离芯片过远（DECOUPLING_CAP_FAR）、怕热铝电解电容贴近热源（ELECTROLYTIC_NEAR_HOT）、大电流网络线宽建议（POWER_TRACE_WIDTH），这些同样只提醒不影响 ok（options.portCheck:false 会关闭全部 layoutChecks，options.traceWidthCheck:false 单独关闭线宽提醒）。', // @接口
   '安全红线：B+/B-/M+/M- 大电流线永不进卡槽（代码硬拦）；同一物理脚不能进两个不同网络；针序未核实或参考图未实测（L0/L1）被拦截时，必须先向用户说明风险，得到同意后再设 allowUnverifiedPinout:true（板上会自动印“针序待核”或“参考图未实测”丝印）。',
   '验收诚实：只有 stage==="done"、netVerification.ok===true（mismatches 为空）、autoRouting.success===true 才算自动出板成功；自动布线通过不等于实物打板实测通过，下单前必须提醒用户核对丝印照片、跑 DRC、确认电压。'
 ].join('\n');
@@ -57,7 +59,7 @@ const PROMPTS = [ // @接口
       '3. 布局规划与端口净空（写表前先做，不要只会流式默认排布）：先让我确认或向我说明线从哪边插、电从哪进、板子往哪固定、装什么外壳；规划对外端口/接口开口朝哪条板边（朝板外不朝板心）以及正前方净空走廊（USB-A ≥15mm、USB-C ≥12mm、KF301 螺丝端子螺丝刀/接线侧 ≥12mm、DC 圆头 ≥15mm，走廊内不放高件）。冲突优先级记住：接口/外壳/安装孔位置 ＞ 安全间距 ＞ 电源换流回路与陶瓷旁路电容贴紧芯片 ＞ GND 整片铺铜不乱割地 ＞ 铝电解/晶振等怕热件离热源 ≥5mm ＞ 功能分区聚拢 ＞ DFM 好焊朝向统一 ＞ 对齐美观（美观最低，不压倒前面任何一级）。',
       '4. 写连线表：blocks:[{ "id": "实例名", "pack": "区块包id", "originMm": [x, y] }]，可按原理在边界内加 omitGroups:["led-indicator"] 这类白名单支路裁剪、partShiftMm:{"JUSB":[dx,dy]}（单位 mm，单轴≤20mm，只挪位置不改电气连线）适配外壳，再用 originMm/rotation 规划贴边与朝向；slots 可空或放卡槽。nets 用对象简写，区块只连对外端口名（例如 "电源1.OUT_3V3"），不要引用区块内部未暴露的脚。含电源区块时守住 Buck（降压型开关电源，靠开关管高速通断加电感储能平均出低电压）换流回路最短、续流二极管和高频陶瓷电容贴芯片等功率底线。', // @接口
       '5. 调 validate_wiring_table：若两个不同电源网络经区块内部短路报错、端口名写错或 omitGroups 不在白名单，按提示和 removableGroups 白名单修正。若需求超出区块现成电压/电流/接口能力，先用命令行脚手架 node carrier-mcp/cli.mjs derive-block --from <区块包id> --id <新id> 生成派生草稿与核对清单（默认放 block-packs/_draft/ 不会被自动加载），按清单改器件/ports 的 voltage/maxCurrentA/voltageRangeV 与 thermalModel，真实核实 LCSC 与脚序、保持 verifiedLevel:"L0-reference"，再把文件移到自定义目录并传 blockPacksDirs 加载，绝不硬改固定电压芯片或乱删功率件。若因区块参考图未实测（L0/L1）被拦截，先向我说明风险，经我同意后设 allowUnverifiedPinout:true 并保留提醒丝印。修错时不要把连接器挪到开口被挡或开口朝板心的位置。', // @接口
-      '6. validate_wiring_table 返回 ok:true 后，看 electricalChecks 电气核算提醒：电压不匹配（VOLTAGE_MISMATCH）/电流超预算（CURRENT_BUDGET_EXCEEDED）/输入超窗口（INPUT_WINDOW_EXCEEDED）/线性稳压发热（THERMAL_DISSIPATION），按 hint 改接法或降额，不要硬接（只提醒不阻断 ok，但要在汇报里如实说明）。再检查 warnings 和 layoutChecks 里的布局提醒（PORT_FRONT_BLOCKED 端口前方遮挡、PORT_EDGE_SETBACK 插座缩在板内、INSTANCE_BOX_OVERLAP 外框重叠、LAYOUT_SPRAWL 布局过散等；不影响 ok，但出板前要处理），优先调 originMm 或区块实例的 partShiftMm（不拉长换流回路）解决并重新校验后再 build_carrier_pcb 出板（独立隐藏会话），核对 netVerification.ok、autoRouting.success 和截图。', // @接口
+      '6. validate_wiring_table 返回 ok:true 后，看 electricalChecks 电气核算提醒：电压不匹配（VOLTAGE_MISMATCH）/电流超预算（CURRENT_BUDGET_EXCEEDED）/输入超窗口（INPUT_WINDOW_EXCEEDED）/线性稳压发热（THERMAL_DISSIPATION），按 hint 改接法或降额，不要硬接（只提醒不阻断 ok，但要在汇报里如实说明）。再检查 warnings 和 layoutChecks 里的布局提醒（PORT_FRONT_BLOCKED 端口前方遮挡、PORT_EDGE_SETBACK 插座缩在板内、INSTANCE_BOX_OVERLAP 外框重叠、LAYOUT_SPRAWL 布局过散，以及 DECOUPLING_CAP_FAR 去耦电容离芯片远、ELECTROLYTIC_NEAR_HOT 铝电解贴热源、POWER_TRACE_WIDTH 大电流线宽建议等；不影响 ok，但出板前要处理），优先调 originMm 或区块实例的 partShiftMm（不拉长换流回路）解决并重新校验后再 build_carrier_pcb 出板（独立隐藏会话），核对 netVerification.ok、autoRouting.success 和截图。', // @接口
       '7. 汇报工程路径、截图、端口连线清单、验证结果与未实测风险（不说成实物已验证）；并单列一段“端口插拔与布局检查结论”，逐个对外端口说明开口朝向、前方净空 mm 数与遮挡处理结果，说明下单前是否需在 EDA 手动补 M3 安装孔（本工具不自动放孔）、微调板框让 USB/DC 母座前嘴探出 0.5~1mm、在 3D 预览核对插拔与外壳开孔并跑 DRC，丝印 +/- 与脚名需在塑料壳外可见不压焊盘。完整准则见包内 DESIGN-RULES.md。',
       '',
       '我的需求：',
@@ -113,8 +115,8 @@ async function handleRequest(msg, framed) {
   if (method === 'initialize') {
     sendResult(id, {
       protocolVersion: (msg.params && msg.params.protocolVersion) || PROTOCOL_VERSION_FALLBACK,
-      capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
-      serverInfo: { name: 'lceda-carrier-mcp', version: '1.1.0' },
+      capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } },
+      serverInfo: { name: 'lceda-carrier-mcp', version: '1.2.0' },
       instructions: SERVER_INSTRUCTIONS
     }, framed);
     return;
@@ -126,7 +128,18 @@ async function handleRequest(msg, framed) {
   if (typeof method === 'string' && method.startsWith('notifications/')) return;
 
   if (method === 'resources/list') {
-    if (!isNotification) sendResult(id, { resources: [] }, framed);
+    if (!isNotification) sendResult(id, { resources: listComponentResources() }, framed);
+    return;
+  }
+  if (method === 'resources/read') {
+    if (isNotification) return;
+    const uri = msg.params && msg.params.uri;
+    const res = readComponentResource(uri);
+    if (!res) {
+      sendError(id, -32002, 'Resource not found: ' + String(uri) + '，可用 resources/list 查看全部资源 URI', framed);
+      return;
+    }
+    sendResult(id, { contents: [{ uri: res.uri, mimeType: res.mimeType, text: res.text }] }, framed);
     return;
   }
   if (method === 'prompts/list') {
