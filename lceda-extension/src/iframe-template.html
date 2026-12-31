@@ -102,6 +102,10 @@
   #shotImg { max-width: 100%; border: 1px solid var(--border); border-radius: 6px; margin-top: 6px; }
   pre.raw-json { background: #1e1e1e; color: #d4d4d4; padding: 10px; border-radius: 6px; font-size: 11.5px; overflow: auto; max-height: 320px; }
   .muted { color: var(--muted); }
+  .pb-card { margin-bottom: 12px; }
+  .pb-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px 12px; align-items: center; font-size: 12px; }
+  .pb-grid input[type="text"], .pb-grid input[type="password"] { width: 100%; box-sizing: border-box; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; }
+  .pb-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -109,6 +113,25 @@
   <div class="sub">在嘉立创EDA专业版内部直接执行：放原理图器件与网络导线 → importChanges 导入 PCB → 自动摆放、板框与丝印 → 自动布线 → 逐焊盘核对网络（mismatches 必须为 0 才算通过）。</div>
 
   <div class="env-bar" id="envBar">正在检测编辑器 API（window.eda）连接状态…</div>
+
+  <div class="card pb-card">
+    <h2>AI 直连（本机桥接）</h2>
+    <div class="pb-grid">
+      <span>本机桥接地址</span>
+      <input type="text" id="panelBridgeUrl" value="http://127.0.0.1:19327" placeholder="http://127.0.0.1:19327" spellcheck="false">
+      <span>配对令牌</span>
+      <input type="password" id="panelBridgeToken" placeholder="粘贴外部 AI 提供的 panelBridgeAuth.token（仅本机使用）" autocomplete="off">
+    </div>
+    <div class="pb-actions">
+      <button class="btn btn-primary btn-sm" id="btnPanelBridgeConnect" type="button">连接 AI 大脑</button>
+      <button class="btn btn-sm" id="btnPanelBridgeDisconnect" type="button" disabled>断开连接</button>
+      <span id="panelBridgeStatus" class="muted">未连接 AI 大脑。填好地址与令牌后点连接，本窗口就会开始监听外部 AI 指令。</span>
+    </div>
+    <div class="hint">
+      用法：让外部 AI 先调 <code>check_environment</code> 传 <code>startPanelBridge:true</code> 拿到地址和令牌，填到这里并点「连接 AI 大脑」，再让 AI 用 <code>viaPanel:true</code> 派活。<br>
+      <b>安全说明</b>：桥接服务只监听本机回环地址 <code>127.0.0.1</code>，令牌只在你自己电脑上的 AI 与本面板之间使用，请勿外传；AI 派来的建板任务一律<b>强制新建工程</b>，不会在当前已打开的工程里追加或修改器件。
+    </div>
+  </div>
 
   <div class="layout">
     <!-- 左栏：内置卡槽包 -->
@@ -176,6 +199,7 @@
 /*__CARRIER_LOGIC_JS__*/
 </script>
 <script>
+/*__PANEL_BRIDGE_CLIENT__*/
 (function () {
   var packs = (typeof CARRIER_PACKS !== 'undefined') ? CARRIER_PACKS : {};
   var packIds = Object.keys(packs).sort();
@@ -500,6 +524,62 @@
     });
     renderValidationResult(v);
   });
+
+  var panelClient = null;
+  var btnPbConn = $('btnPanelBridgeConnect'), btnPbDisc = $('btnPanelBridgeDisconnect'), elPbStatus = $('panelBridgeStatus');
+  var elPbUrl = $('panelBridgeUrl'), elPbToken = $('panelBridgeToken');
+  if (elPbUrl && !elPbUrl.value) elPbUrl.value = 'http://127.0.0.1:19327';
+
+  function setPbStatus(msg, color) {
+    if (!elPbStatus) return;
+    elPbStatus.textContent = String(msg || '');
+    elPbStatus.style.color = color || '';
+  }
+
+  if (btnPbConn && btnPbDisc) {
+    btnPbConn.addEventListener('click', function () {
+      var bridgeNs = window.CarrierPanelBridge;
+      if (!bridgeNs || typeof bridgeNs.createClient !== 'function') {
+        setPbStatus('面板未内置 AI 直连客户端，请重新导入新版扩展。', '#cf1322');
+        return;
+      }
+      var url = String((elPbUrl && elPbUrl.value) || '').trim() || 'http://127.0.0.1:19327';
+      var token = String((elPbToken && elPbToken.value) || '').trim();
+      if (!token) {
+        setPbStatus('请先填入配对令牌：让外部 AI 调 check_environment 传 startPanelBridge:true 获取。', '#cf1322');
+        return;
+      }
+      if (panelClient) { try { panelClient.stop(); } catch (e) {} panelClient = null; }
+      try {
+        panelClient = bridgeNs.createClient({
+          url: url,
+          token: token,
+          eda: (typeof window !== 'undefined' ? window.eda : null),
+          logic: L,
+          packs: packs,
+          title: '插排与电路区块生成器面板',
+          onStatus: function (msg, st) {
+            var phase = st && st.phase;
+            setPbStatus(msg, phase === 'bad-token' ? '#cf1322' : (phase === 'polling' ? '#237804' : '#874d00'));
+          }
+        });
+        panelClient.start();
+        btnPbConn.disabled = true;
+        btnPbDisc.disabled = false;
+        setPbStatus('正在连接本机桥接服务 ' + url + ' …', '#874d00');
+      } catch (e) {
+        panelClient = null;
+        setPbStatus('启动连接失败：' + String(e && e.message ? e.message : e), '#cf1322');
+      }
+    });
+
+    btnPbDisc.addEventListener('click', function () {
+      if (panelClient) { try { panelClient.stop(); } catch (e) {} panelClient = null; }
+      btnPbConn.disabled = false;
+      btnPbDisc.disabled = true;
+      setPbStatus('已断开 AI 大脑连接。', '');
+    });
+  }
 
   elBtnRun.addEventListener('click', async function () {
     if (isBusy) return;

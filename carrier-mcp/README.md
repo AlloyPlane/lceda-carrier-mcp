@@ -122,8 +122,9 @@
 2. 按需求调 `list_slot_packs` 和/或 `list_block_packs` → 优先挑现成包，别从零编排脚序。
 3. 写**连线表 JSON**（`nets` 推荐用对象简写），先调 `validate_wiring_table`。
    - 若 `ok: false`：按 `issues` 里的 `path / code / options / hint` **只改出错字段**，最多重试 3 轮，不要整份重写。如果是“针序未核实 / 区块未实测”拦截，**必须向用户说明风险并得到同意**后才设 `allowUnverifiedPinout: true`。
+   - `wiringChecks` 里 `blocking: true` 的项（漏接电源/地、TX 对 TX、SDA/SCL 同网、3.3V 脚接 5V 等）是漏接或接错，要补线或改接法；确实故意不接的脚写进连线表 `nc`（如 `"nc": ["主控.5V", "主控.RST"]`），不要用 `options.strictWiring: false` 关检查过关。
 4. 调 `build_carrier_pcb`。
-   - **看结果不能只看最外层 `ok` 或 `isError`**：必须确认返回体里 `stage === 'done'`、`netVerification.ok === true`、`netVerification.mismatches` 为空数组、`autoRouting.success === true`。
+   - **看结果不能只看最外层 `ok` 或 `isError`**：必须确认返回体里 `stage === 'done'`、`ok === true`、`netVerification.ok === true`（`mismatches` 为空）、`autoRouting.success === true` **且 `failedNets` 为空（`autoRouteCheck.ok === true`；`success` 只代表布线流程走完）**，`verifyPcb` 未关闭时还要 `verification.ok === true`（含 `silkLabels` 丝印脚号与焊盘对应核对）。出板后打开 `screenshotPath` 看图复核器件朝向与丝印，并提醒用户按实物丝印照片核对针序。
    - 成功后把 `projectFile`（工程文件路径）、`screenshotPath`（截图路径）、`blockSummary` 和 `warnings` 一并汇报给用户；自动通过不等于实物打板实测通过。
 
 ---
@@ -336,7 +337,7 @@
 
 ## 8. 实测踩过的坑（换电脑排查时先看这里）
 
-1. **`importChanges` 必须传第二个参数 `true`**：嘉立创内部函数是 `importChanges(uuid, force)`。只传 `schematicUuid` 时返回 `true`（看着像成功），但 PCB 上一个器件都没进来！本 MCP 已固定写 `importChanges(schematicUuid, true)`，若两次返回 false 会直接报错。
+1. **`importChanges` 用 `(uuid, true)` 兼容两版并三次重试**：旧版 4.1.78 代理签名为 `importChanges(uuid, force=false)`，不传 `force=true` 时曾出现返回 `true` 却 0 器件导入的假成功；新版 4.1.148 类型签名改为 `importChanges(uuid)`、默认非交互全量导入，代理函数只取首参（多余第 2 参被忽略）。因此统一写 `importChanges(schematicUuid, true)` 在 4.1.148 与无参等价、又保住 4.1.78 兼容；连续三次返回 false 才报错（详见 `lceda-extension/NOTES-FORMAT.md` 源码核对）。
 2. **脚本返回值不能只看 `ok:true`**：嘉立创 CLI `invoke` 的 `ok:true` 只代表“JS 代码跑完没抛异常”。所以本 MCP 在脚本里对关键业务结果（放器件失败、脚数不符、转PCB失败、画板框失败）一律主动 `throw`，在 Node 侧再把业务结果（焊盘网络比对、布线成功数）算成 `ok`。
 3. **中文与路径编码**：Node 调 CLI 时脚本代码写入 UTF-8 临时文件用 `--code-file` 传入，参数用 `--args` JSON 传入（UTF-16 原生进程参数），避免命令行中文变成乱码。中文丝印用字体 `'宋体'`、`fontSize=70`、`lineWidth=4`，避免默认字体把汉字糊成一团；`GND` 必须写全称不能写 `G`。
 4. **原理图引脚坐标是裸坐标**：原理图引脚没有 `getState_Net()`，本 MCP 按引脚坐标沿引脚朝向拉一小段导线（stub）并给这段导线指定网络名（`sch_PrimitiveWire.create([[x,y,x2,y2]], netName)`），转 PCB 后对应焊盘就会带上这个网络。

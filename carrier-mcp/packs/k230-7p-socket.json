@@ -1,0 +1,62 @@
+{
+  "id": "k230-7p-socket",
+  "name": "K230 7P 排针接口插座（5V/GND/IO33/IO32/IO9/IO10/GND）",
+  "category": "sensor_socket",
+  "description": "7P 2.54mm 单排排母（兴飞 XFCN PM254V-11-07-H85，LCSC C2832270）作 K230 排针接口插座。脚序按用户提供 5V,GND,IO33,IO32,IO9,IO10,GND 对应排母焊盘 1→7（从左到右，1 脚 5V 在最左方形焊盘）。本体细框按排母封装实测几何尺寸四边各外扩 1.5mm 余量绘制，非 K230 开发板整板外形。",
+  "pinoutVerified": false,
+  "mechanicsVerified": true,
+  "pinoutNote": "针序由用户 2026-12-31 提供：5V,GND,IO33,IO32,IO9,IO10,GND（对应排母焊盘 1→7，从左到右，1 脚 5V 在最左）；用户未指明具体 K230 板型排针，接线前请对照实物丝印确认 5V 端对准 1 脚",
+  "silkTitle": "K230",
+  "silkUnverifiedNote": "针序待核",
+  "pinAliases": {
+    "5v": "5V"
+  },
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 1,
+    "type": "排母 2.54mm 7P 单排"
+  },
+  "instances": [
+    {
+      "subKey": "MAIN",
+      "label": "7P 排母插座",
+      "lcsc": "C2832270",
+      "deviceUuid": "bcde43c8f8474f598d92de798b3b26c2",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "footprintName": "HDR-TH_7P-P2.54-V-F",
+      "pinCount": 7,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        20,
+        6
+      ],
+      "relCenterMm": [
+        10,
+        5
+      ],
+      "labelSide": "bottom",
+      "labelOffsetMm": 8,
+      "unverifiedNoteExtraOffsetMm": 6,
+      "pinMap": {
+        "1": "5V",
+        "2": "GND",
+        "3": "IO33",
+        "4": "IO32",
+        "5": "IO9",
+        "6": "IO10",
+        "7": "GND"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          21.51,
+          5.65
+        ],
+        "offsetMm": [
+          0,
+          0
+        ],
+        "note": "细框=7P 排母本体实测 18.51×2.65mm 四边各留 1.5mm 余量后 21.51×5.65mm，粗框=细框外再扩 1.5mm 警戒线；此框为 7P 排针接口插座框，非 K230 开发板整板外形尺寸"
+      }
+    }
+  ]
+}

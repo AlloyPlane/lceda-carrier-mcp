@@ -43,6 +43,21 @@ const USAGE = {
         '--silk <丝印标题>（可选）', '--out <输出目录>（可选，默认 block-packs/_draft/）', '--block-packs-dir <目录>（查源包时可加）'
       ],
       example: 'node cli.mjs derive-block --from lm2596-5v-buck-charger --id lm2596-12v-buck --name "LM2596 12V降压"'
+    },
+    'search-docs': { // @接口
+      desc: '本地轻量 RAG 检索项目文档（BM25 + 中文分词，纯离线不调模型）：只返回最相关的几小段片段与行号区间，默认只搜现行有效文档，避免一搜几万字',
+      options: [
+        '<查询词...> 或 --query <查询词>（必填其一）',
+        '--limit <条数，默认4，最大20>', '--max-bytes <返回JSON字节硬顶，默认6000>',
+        '--snippet-chars <单条片段字数上限，默认700>', '--all（连同历史调研与已归档草案一起搜）',
+        '--root <文档根目录>（默认自动探测仓库根，找不到则搜包内文档）', '--rebuild（强制重建索引缓存）'
+      ],
+      example: 'node cli.mjs search-docs "自动布线 failedNets 验收" --limit 3'
+    },
+    'index-docs': { // @接口
+      desc: '预先构建/刷新文档检索索引缓存（写入 work/docs-index.json，已被 gitignore 忽略）',
+      options: ['--root <文档根目录>', '--rebuild（强制重建）'],
+      example: 'node cli.mjs index-docs'
     }
   }
 };
@@ -67,6 +82,13 @@ function parseArgv(argv) {
     '--allow-unverified': { key: 'allowUnverified', bool: true },
     '--no-route': { key: 'noRoute', bool: true },
     '--keep-session': { key: 'keepSession', bool: true },
+    '--query': { key: 'query' },
+    '--root': { key: 'rootDir' },
+    '--limit': { key: 'limit' },
+    '--max-bytes': { key: 'maxBytes' },
+    '--snippet-chars': { key: 'snippetChars' },
+    '--all': { key: 'all', bool: true },
+    '--rebuild': { key: 'rebuild', bool: true },
     '--help': { key: 'help', bool: true },
     '-h': { key: 'help', bool: true }
   };
@@ -215,6 +237,7 @@ async function runValidate(flags) {
     warnings: [...ex.blockWarnings, ...(v.warnings || [])],
     layoutChecks: v.layoutChecks || [],
     electricalChecks: v.electricalChecks || [], // @接口 电气核算提醒（电压匹配/电流预算/输入窗口/线性稳压发热），只提醒不阻断 ok
+    wiringChecks: v.wiringChecks || [], // @接口 连线意图核对（电源/地漏接、nc 矛盾、TX 对 TX、SDA/SCL 同网、逻辑超压），blocking=true 的已阻断 ok
     issues: v.issues || [],
     summary: v.summary || {},
     blockSummary: ex.blockSummary
@@ -386,8 +409,23 @@ async function main() {
     case 'ir': return await runIr(flags);
     case 'build': return await runBuild(flags);
     case 'derive-block': return await runDeriveBlock(flags);
+    case 'search-docs': { // @入口
+      const { searchDocs } = await import('./lib/docsRag.mjs');
+      const query = [flags.query, ...positional.slice(1)].filter(Boolean).join(' ').trim();
+      const out = searchDocs(query, {
+        rootDir: flags.rootDir, limit: Number(flags.limit) || undefined,
+        maxBytes: Number(flags.maxBytes) || undefined, snippetChars: Number(flags.snippetChars) || undefined,
+        includeArchive: Boolean(flags.all), rebuild: Boolean(flags.rebuild)
+      });
+      return { code: out.ok === false ? 1 : 0, result: out };
+    }
+    case 'index-docs': { // @入口
+      const { buildDocsIndex } = await import('./lib/docsRag.mjs');
+      const out = buildDocsIndex({ rootDir: flags.rootDir, force: Boolean(flags.rebuild) });
+      return { code: 0, result: out };
+    }
     default:
-      throw new Error('未知子命令: ' + cmd + '（可用子命令：help, packs, validate, ir, build, derive-block）');
+      throw new Error('未知子命令: ' + cmd + '（可用子命令：help, packs, validate, ir, build, derive-block, search-docs, index-docs）');
   }
 }
 

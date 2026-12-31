@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 多客户端一键安装/卸载 lceda-carrier（MCP 服务 + Skill）。
-// 支持 dsh(DeepSeek Harness)、qoder-cn、qoder、claude-code、claude-desktop、cursor，或 auto 自动识别本机已装的客户端。
+// 支持 dsh(DeepSeek Harness，通用 MCP 桥)、dsh-native（dsh 原生 Cordis bundle 插件，装到 profiles/<profile>）、qoder-cn、qoder、claude-code、codex、claude-desktop、cursor，或 auto 自动识别本机已装的客户端。
 // 纯 Node.js 内置模块零依赖；改动前自动备份；绝不覆盖其它已有 MCP 服务配置；不启动嘉立创EDA。
 
 import fs from 'node:fs';
@@ -14,7 +14,10 @@ const SELF_DIR = path.resolve(path.dirname(SELF_FILE));
 
 const DSH_BLOCK_START = '# >>> lceda-carrier-mcp (managed by installer) >>>';
 const DSH_BLOCK_END = '# <<< lceda-carrier-mcp (managed by installer) <<<';
-const ALL_CLIENTS = ['qoder-cn', 'qoder', 'dsh', 'claude-code', 'cursor', 'claude-desktop']; // @内部
+const CODEX_BLOCK_START = '# >>> lceda-carrier-mcp (managed by installer) >>>';
+const CODEX_BLOCK_END = '# <<< lceda-carrier-mcp (managed by installer) <<<';
+const ALL_CLIENTS = ['qoder-cn', 'qoder', 'dsh', 'claude-code', 'codex', 'cursor', 'claude-desktop']; // @内部
+const EXTRA_EXPLICIT_CLIENTS = ['dsh-native']; // @内部 不进 auto/all，避免与通用 MCP 桥同时重复挂载
 
 export function parseInstallArgs(argv) { // @接口
   const opts = { clients: [] };
@@ -29,6 +32,7 @@ export function parseInstallArgs(argv) { // @接口
     else if (a === '--install-to' || a === '--dir') opts.installTo = next();
     else if (a === '--home') opts.home = next();
     else if (a === '--dsh-home') opts.dshHome = next();
+    else if (a === '--dsh-profile') opts.dshProfile = next();
     else if (a === '--config-dir') opts.configDir = next();
     else if (a === '--config-file') opts.configFile = next();
     else if (a === '--lceda-exe') opts.lcedaExe = next();
@@ -59,7 +63,7 @@ function clientDefaults(client, opts) { // @内部
   switch (client) {
     case 'qoder-cn': {
       const root = oneConfigDir || path.join(home, '.qoder-cn');
-      return { client, kind: 'json', existsProbe: path.join(home, '.qoder-cn'), mcpFile: path.join(root, 'mcp.json'), skillDir: path.join(root, 'skills', 'lceda-carrier'), stableBase: path.join(root, 'tools', 'lceda-carrier-mcp'), rootHint: root };
+      return { client, kind: 'json', existsProbe: path.join(home, '.qoder-cn'), mcpFile: path.join(root, 'settings.json'), skillDir: path.join(root, 'skills', 'lceda-carrier'), stableBase: path.join(root, 'tools', 'lceda-carrier-mcp'), rootHint: root };
     }
     case 'qoder': {
       const root = oneConfigDir || path.join(home, '.qoder');
@@ -69,6 +73,16 @@ function clientDefaults(client, opts) { // @内部
       const dshHome = opts.dshHome || process.env.DSH_HOME || path.join(home, '.dsh');
       const root = oneConfigDir || dshHome;
       return { client, kind: 'dsh', existsProbe: dshHome, patchFile: path.join(root, 'cordis.patch.yml'), fallbackPatchFile: path.join(root, 'cordis.patch.lceda-carrier.yml'), skillDir: path.join(root, 'skills', 'lceda-carrier'), stableBase: path.join(root, 'tools', 'lceda-carrier-mcp'), rootHint: root };
+    }
+    case 'dsh-native': {
+      const dshHome = opts.dshHome || process.env.DSH_HOME || path.join(home, '.dsh');
+      const profile = opts.dshProfile || 'desktop';
+      const profileDir = path.join(dshHome, 'profiles', profile);
+      return { client, kind: 'dsh-native', existsProbe: profileDir, profileDir, profile, skillDir: path.join(profileDir, 'lceda-carrier-skill'), stableBase: path.join(dshHome, 'tools', 'lceda-carrier-mcp'), rootHint: profileDir };
+    }
+    case 'codex': {
+      const root = oneConfigDir || path.join(home, '.codex');
+      return { client, kind: 'codex', existsProbe: path.join(home, '.codex'), mcpFile: path.join(root, 'config.toml'), skillDir: path.join(root, 'skills', 'lceda-carrier'), stableBase: path.join(root, 'tools', 'lceda-carrier-mcp'), rootHint: root };
     }
     case 'claude-code': {
       const mcpFile = opts.configFile || (oneConfigDir ? path.join(oneConfigDir, 'mcp.json') : path.join(home, '.claude.json'));
@@ -95,17 +109,18 @@ function clientDefaults(client, opts) { // @内部
 export function planTargets(opts = {}) { // @接口
   const raw = (opts.clients && opts.clients.length ? opts.clients : ['auto']);
   let names = [];
+  const isAllowed = (n) => ALL_CLIENTS.includes(n) || EXTRA_EXPLICIT_CLIENTS.includes(n);
   if (raw.includes('all')) names = [...ALL_CLIENTS];
   else if (raw.includes('auto')) {
     for (const name of ALL_CLIENTS) {
       const d = clientDefaults(name, opts);
-      if (fs.existsSync(d.existsProbe) || fs.existsSync(d.kind === 'json' ? d.mcpFile : d.patchFile)) names.push(name);
+      if (fs.existsSync(d.existsProbe) || fs.existsSync(d.kind === 'json' ? d.mcpFile : (d.patchFile || d.mcpFile))) names.push(name);
     }
-    if (!names.length) throw new Error('没在本机自动识别到已知客户端配置目录（~/.qoder-cn、~/.dsh、~/.claude、~/.cursor 等），请显式指定 --client dsh 或 --client qoder-cn 等。');
+    if (!names.length) throw new Error('没在本机自动识别到已知客户端配置目录（~/.qoder-cn、~/.dsh、~/.claude、~/.codex、~/.cursor 等），请显式指定 --client dsh-native 或 --client qoder-cn 等。');
   } else {
     for (const n of raw) {
-      if (n === 'auto') { names.push(...planTargets({ ...opts, clients: ['auto'] }).map((t) => t.client)); continue; }
-      if (!ALL_CLIENTS.includes(n)) throw new Error('不支持的 --client: ' + n);
+      if (n === 'auto' || n === 'all') { names.push(...planTargets({ ...opts, clients: ['auto'] }).map((t) => t.client)); continue; }
+      if (!isAllowed(n)) throw new Error('不支持的 --client: ' + n);
       names.push(n);
     }
   }
@@ -294,6 +309,170 @@ function mergeDshPatch(target, serverMjs, nodeExe, lcedaExe, dryRun, uninstall) 
   return { patchFile, mode: 'cordis-patch', changed, backupPath };
 }
 
+function buildCodexBlock(serverMjs, nodeExe, lcedaExe) { // @内部
+  const fwd = (s) => String(s).replace(/\\/g, '/');
+  const q = (s) => JSON.stringify(fwd(s));
+  const lines = [
+    CODEX_BLOCK_START,
+    '[mcp_servers.lceda-carrier]',
+    'command = ' + q(nodeExe),
+    'args = [' + q(serverMjs) + ']',
+    'cwd = ' + q(path.dirname(serverMjs)),
+    'startup_timeout_sec = 30',
+    '# 建板/自动布线常需数分钟，Codex 默认 tool_timeout_sec=60s 会误杀，必须调大',
+    'tool_timeout_sec = 900'
+  ];
+  if (lcedaExe) {
+    lines.push('', '[mcp_servers.lceda-carrier.env]', 'LCEDA_PRO_EXE = ' + q(lcedaExe));
+  }
+  lines.push(CODEX_BLOCK_END);
+  return lines.join('\n');
+}
+
+function spliceCodexBlock(raw, blockOrNull) { // @内部
+  const sIdx = raw.indexOf(CODEX_BLOCK_START);
+  const eIdx = raw.indexOf(CODEX_BLOCK_END);
+  if (sIdx < 0 || eIdx <= sIdx) {
+    if (blockOrNull === null) return { text: raw, found: false };
+    const unmanaged = /^\[mcp_servers\.(?:"lceda-carrier"|'lceda-carrier'|lceda-carrier)\]/m.test(raw);
+    if (unmanaged) throw new Error('config.toml 已存在非本安装器管理的 [mcp_servers.lceda-carrier] 段，未改动原文件；请先手动合并或删除该段后重试');
+    const trimmedEnd = raw.replace(/\s+$/, '');
+    return { text: (trimmedEnd ? trimmedEnd + '\n\n' : '') + blockOrNull + '\n', found: false };
+  }
+  const before = raw.slice(0, sIdx).replace(/\s+$/, '');
+  const after = raw.slice(eIdx + CODEX_BLOCK_END.length).replace(/^(?:\r?\n)+/, '');
+  const bPart = before ? before + '\n\n' : '';
+  if (blockOrNull === null) return { text: (before ? before + '\n' : '') + (after || ''), found: true };
+  return { text: bPart + blockOrNull + (after ? '\n\n' + after : '\n'), found: true };
+}
+
+function mergeCodexToml(target, serverMjs, nodeExe, lcedaExe, dryRun, uninstall) { // @内部
+  const file = target.mcpFile;
+  const existed = fs.existsSync(file);
+  const raw = existed ? fs.readFileSync(file, 'utf8') : '';
+  const block = uninstall ? null : buildCodexBlock(serverMjs, nodeExe, lcedaExe);
+  const next = spliceCodexBlock(raw, block).text;
+  const changed = next !== raw;
+  let backupPath = null;
+  if (changed && !dryRun) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (existed) {
+      const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      backupPath = file + '.bak-lceda-' + ts;
+      fs.copyFileSync(file, backupPath);
+    }
+    fs.writeFileSync(file, next, 'utf8');
+  }
+  return { file, changed, backupPath, toolTimeoutSec: 900 };
+}
+
+export function installDshNativePlugin(opts = {}) { // @接口
+  const home = path.resolve(opts.home || os.homedir());
+  const dshHome = path.resolve(opts.dshHome || process.env.DSH_HOME || path.join(home, '.dsh'));
+  const profile = opts.dshProfile || 'desktop';
+  const profileDir = path.resolve(opts.profileDir || path.join(dshHome, 'profiles', profile));
+  const pluginSrcDir = fs.existsSync(path.join(SELF_DIR, 'dsh-plugin', 'package.json'))
+    ? path.join(SELF_DIR, 'dsh-plugin')
+    : SELF_DIR;
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(pluginSrcDir, 'package.json'), 'utf8'));
+  const pkgName = pkgJson.name;
+  const linkTarget = path.resolve(opts.repoPluginDir || pluginSrcDir);
+  const profilePkgFile = path.join(profileDir, 'package.json');
+  const dryRun = Boolean(opts.dryRun);
+  const uninstall = Boolean(opts.uninstall);
+
+  if (!fs.existsSync(profilePkgFile)) throw new Error('找不到 dsh profile 的 package.json：' + profilePkgFile + '（桌面版 profile 一般是 desktop）');
+  const raw = fs.readFileSync(profilePkgFile, 'utf8');
+  const doc = JSON.parse(raw);
+  const nextDeps = { ...(doc.dependencies || {}) };
+  const prevBundles = Array.isArray(doc.dsh && doc.dsh.profile && doc.dsh.profile.bundles) ? [...doc.dsh.profile.bundles] : [];
+  let nextBundles = [...prevBundles];
+  const fwdLink = linkTarget.replace(/\\/g, '/');
+
+  if (uninstall) {
+    delete nextDeps[pkgName];
+    nextBundles = nextBundles.filter((b) => b !== pkgName);
+  } else {
+    nextDeps[pkgName] = 'link:' + fwdLink;
+    if (!nextBundles.includes(pkgName)) nextBundles.push(pkgName);
+  }
+
+  const nextDoc = {
+    ...doc,
+    dependencies: nextDeps,
+    dsh: { ...(doc.dsh || {}), profile: { ...((doc.dsh && doc.dsh.profile) || {}), bundles: nextBundles } }
+  };
+  const nextRaw = JSON.stringify(nextDoc, null, 2) + '\n';
+  const pkgChanged = nextRaw !== raw;
+
+  const nmDir = path.join(profileDir, 'node_modules');
+  const linkPath = path.join(nmDir, pkgName);
+  let linkAction = 'none';
+  let backupPath = null;
+
+  const existingLinkInfo = (() => {
+    try {
+      const st = fs.lstatSync(linkPath);
+      if (!st.isSymbolicLink() && !st.isDirectory()) return { kind: 'other' };
+      try { return { kind: 'link', real: fs.realpathSync(linkPath) }; } catch { return { kind: 'broken-symlink' }; }
+    } catch { return { kind: 'missing' }; }
+  })();
+
+  if (!dryRun) {
+    if (uninstall) {
+      if ((existingLinkInfo.kind === 'link' || existingLinkInfo.kind === 'broken-symlink') && existingLinkInfo.kind !== 'other') {
+        const realTarget = existingLinkInfo.kind === 'link' ? existingLinkInfo.real : null;
+        if (realTarget && path.resolve(realTarget) === fs.realpathSync(linkTarget)) {
+          fs.unlinkSync(linkPath);
+          linkAction = 'removed-junction';
+        } else {
+          linkAction = 'left-existing-link-pointing-elsewhere';
+        }
+      } else {
+        linkAction = existingLinkInfo.kind === 'missing' ? 'not-present' : 'left-real-directory';
+      }
+    } else {
+      fs.mkdirSync(nmDir, { recursive: true });
+      if (existingLinkInfo.kind === 'link') {
+        if (path.resolve(existingLinkInfo.real) !== fs.realpathSync(linkTarget)) {
+          fs.unlinkSync(linkPath);
+          fs.symlinkSync(linkTarget, linkPath, process.platform === 'win32' ? 'junction' : 'dir');
+          linkAction = 'repointed-junction';
+        } else {
+          linkAction = 'already-linked';
+        }
+      } else if (existingLinkInfo.kind === 'missing' || existingLinkInfo.kind === 'broken-symlink') {
+        if (existingLinkInfo.kind === 'broken-symlink') fs.unlinkSync(linkPath);
+        fs.symlinkSync(linkTarget, linkPath, process.platform === 'win32' ? 'junction' : 'dir');
+        linkAction = 'created-junction';
+      } else {
+        linkAction = 'left-real-directory';
+      }
+    }
+    if (pkgChanged) {
+      const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      backupPath = profilePkgFile + '.bak-lceda-' + ts;
+      fs.copyFileSync(profilePkgFile, backupPath);
+      fs.writeFileSync(profilePkgFile, nextRaw, 'utf8');
+    }
+  } else {
+    linkAction = uninstall ? 'would-remove-ours' : 'would-link';
+  }
+
+  return {
+    plugin: pkgName,
+    mode: uninstall ? 'uninstall' : 'install',
+    profileDir,
+    profilePkgFile,
+    linkPath,
+    linkTarget,
+    linkAction,
+    changed: pkgChanged || linkAction.startsWith('created') || linkAction.startsWith('removed') || linkAction.startsWith('repointed'),
+    backupPath,
+    restartNeeded: !dryRun ? '需重启 dsh 桌面端（或在 dsh 插件页重载）后才会加载/卸载该 Cordis bundle' : null
+  };
+}
+
 export function selfCheckMcp(serverMjs, timeoutMs = 30000) { // @接口
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [serverMjs], {
@@ -348,7 +527,7 @@ export function selfCheckMcp(serverMjs, timeoutMs = 30000) { // @接口
         const tl = await rpc('tools/list', {});
         const pl = await rpc('prompts/list', {});
         const rl = await rpc('resources/list', {});
-        const vr = await rpc('tools/call', { name: 'validate_wiring_table', arguments: { plan: { projectName: 'SELF_CHECK_INSTALL', slots: [{ id: '主控', pack: 'esp32-s3-devkitc-1-44p' }], nets: { GND: ['主控.GND'] } } } });
+        const vr = await rpc('tools/call', { name: 'validate_wiring_table', arguments: { plan: { projectName: 'SELF_CHECK_INSTALL', slots: [{ id: '主控', pack: 'esp32-s3-devkitc-1-44p' }], nc: ['主控.5V', '主控.3V3'], nets: { GND: ['主控.GND'] } } } });
         let vData = {};
         try { vData = JSON.parse(vr.content[0].text); } catch {}
         const out = {
@@ -405,6 +584,7 @@ export async function runInstaller(rawOpts = {}) { // @接口
         const existedCfg = fs.existsSync(t.mcpFile) ? JSON.parse(fs.readFileSync(t.mcpFile, 'utf8') || '{}') : {};
         const oldEntry = (existedCfg.mcpServers && existedCfg.mcpServers['lceda-carrier']) || {};
         entry = { ...oldEntry, command: nodeExe, args: [serverMjs], cwd: path.dirname(serverMjs) };
+        if (t.client === 'qoder-cn') entry.timeout = 900000;
         if (opts.lcedaExe) entry.env = { ...(oldEntry.env || {}), LCEDA_PRO_EXE: path.resolve(opts.lcedaExe) };
       }
       const r = mergeJsonServer(t.mcpFile, entry, dryRun);
@@ -435,12 +615,37 @@ export async function runInstaller(rawOpts = {}) { // @接口
         skillAction = 'installed: ' + t.skillDir;
       }
       results.push({ client: t.client, mcp: r, skill: skillAction, dshServerName: 'lceda_carrier', toolPrefix: 'mcp__lceda_carrier__' });
+    } else if (t.kind === 'codex') {
+      const r = mergeCodexToml(t, serverMjs, nodeExe, opts.lcedaExe ? path.resolve(opts.lcedaExe) : null, dryRun, uninstall);
+      let skillAction = '';
+      if (uninstall) {
+        const had = fs.existsSync(t.skillDir);
+        if (had && !dryRun) fs.rmSync(t.skillDir, { recursive: true, force: true });
+        skillAction = had ? 'removed' : 'not-present';
+      } else {
+        if (!fs.existsSync(effectiveSkillSrc)) throw new Error('找不到技能源目录：' + effectiveSkillSrc);
+        if (!dryRun) copyTreeFiltered(effectiveSkillSrc, t.skillDir, () => true);
+        skillAction = 'installed: ' + t.skillDir;
+      }
+      results.push({ client: t.client, mcp: r, skill: skillAction, restartNote: '在 Codex 新会话中用 /mcp 查看 lceda-carrier（共 7 个工具，含建板 900s 超时配置）' });
+    } else if (t.kind === 'dsh-native') {
+      const r = installDshNativePlugin({
+        home: opts.home,
+        dshHome: opts.dshHome,
+        dshProfile: t.profile,
+        profileDir: t.profileDir,
+        repoPluginDir: path.join(SELF_DIR, 'dsh-plugin'),
+        dryRun,
+        uninstall
+      });
+      results.push({ client: t.client, nativePlugin: r, restartNeeded: r.restartNeeded });
     }
   }
 
   let selfCheck = null;
   if (!uninstall && !dryRun && !opts.skipCheck) {
-    selfCheck = await selfCheckMcp(serverMjs);
+    const onlyNativePlugin = targets.every((t) => t.kind === 'dsh-native');
+    selfCheck = onlyNativePlugin ? null : await selfCheckMcp(serverMjs);
   }
 
   return {
@@ -458,7 +663,8 @@ export async function runInstaller(rawOpts = {}) { // @接口
 
 const HELP_TEXT = [
   '用法: node install.mjs [选项]',
-  '  --client <类型>       auto（默认，自动识别已装客户端）| all | dsh | qoder-cn | qoder | claude-code | claude-desktop | cursor（逗号分隔多个）',
+  '  --client <类型>       auto（默认）| all | dsh | dsh-native（原生 bundle 插件）| qoder-cn | qoder | claude-code | codex | claude-desktop | cursor',
+  '  --dsh-profile <名称>  dsh-native 模式目标 profile 名（默认 desktop，对应 ~/.dsh/profiles/<名称>）',
   '  --install-to <目录>   把运行代码复制到指定持久目录后指向它（默认：已在非临时目录就原地使用；在临时目录解压时自动复制到客户端配置目录下的 tools/）',
   '  --lceda-exe <路径>    嘉立创EDA专业版 lceda-pro.exe 完整路径（写入 MCP env.LCEDA_PRO_EXE）',
   '  --config-file <路径>  单客户端时指定具体配置文件路径（测试或自定义路径用）',

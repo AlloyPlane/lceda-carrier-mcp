@@ -7,6 +7,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { syncPacks, ROOT_DIR } from './scripts/sync-packs.mjs';
+import { PANEL_BRIDGE_CLIENT_SOURCE } from '../carrier-mcp/lib/panelBridgeClientSource.mjs';
 
 const ROOT = ROOT_DIR;
 const SRC = path.join(ROOT, 'src');
@@ -181,12 +182,13 @@ function main() {
   const tpl = fs.readFileSync(path.join(SRC, 'iframe-template.html'), 'utf8');
   const packsCode = fs.readFileSync(path.join(SRC, 'packs-data.js'), 'utf8');
   const logicCode = fs.readFileSync(path.join(SRC, 'logic.js'), 'utf8');
-  if (!tpl.includes('/*__CARRIER_PACKS_DATA__*/') || !tpl.includes('/*__CARRIER_LOGIC_JS__*/')) {
+  if (!tpl.includes('/*__CARRIER_PACKS_DATA__*/') || !tpl.includes('/*__CARRIER_LOGIC_JS__*/') || !tpl.includes('/*__PANEL_BRIDGE_CLIENT__*/')) {
     throw new Error('iframe 模板缺少内联占位符');
   }
   // 使用 split/join 而不是 String.replace，避免代码里出现 $& 等特殊替换符被误解
   let html = tpl.split('/*__CARRIER_PACKS_DATA__*/').join(inlineJsForHtml(packsCode));
   html = html.split('/*__CARRIER_LOGIC_JS__*/').join(inlineJsForHtml(logicCode));
+  html = html.split('/*__PANEL_BRIDGE_CLIENT__*/').join(inlineJsForHtml(PANEL_BRIDGE_CLIENT_SOURCE));
   fs.mkdirSync(IFRAME_DIR, { recursive: true });
   fs.writeFileSync(path.join(IFRAME_DIR, 'index.html'), html, 'utf8');
   console.log('[2/5] 已生成 dist/index.js (' + Buffer.byteLength(entryCode) + ' B) 与自包含 iframe/index.html (' + Buffer.byteLength(html) + ' B)');

@@ -311,6 +311,24 @@ M3 指公称直径 3mm 的常见公制螺丝，DIY 和 3D 打印外壳最常用�
 
 > 示例 `examples/wiring-psu-cascade.json`（LM2596 12V→5V 再接 AMS1117 5V→3.3V）满载 0.5A 时会收到一条 `THERMAL_DISSIPATION`，这是**预期演示提醒**而不是接错。
 
+### 5.3b 连线意图核对 `wiringChecks`（默认阻断 `ok`）
+
+电气核算管“接上去会不会烧”，连线意图核对管“该连的线有没有漏、接法对不对”。它按引脚角色（模块包 `pinRoles` > 区块 `ports` 声明 > 信号名规律）做确定性规则检查，默认严格模式（`options.strictWiring:true`）下 `error` 级直接让 `ok` 变 `false`，并同步进 `issues`。
+
+| 代码 `code` | 白话：什么情况会报 | 怎么改（按 `hint`） |
+| --- | --- | --- |
+| `POWER_NOT_CONNECTED` | 模块接了信号线，却一条电源脚都没接——没电不干活 | 补电源网络；模块自带 USB / 外部供电就把这些电源脚写进连线表 `nc` |
+| `GND_NOT_CONNECTED` | 接了信号线却没共地 | 把该槽位 GND 脚接进 GND 网络 |
+| `UART_TX_TX_CONNECTED` | 两个 TX 接到同一根线 | 改成 TX→RX、RX→TX 交叉 |
+| `I2C_SDA_SCL_SHORTED` / `SPI_MISO_MOSI_SHORTED` | 两根不能合并的线被接到同一个网络 | 拆成两根 |
+| `LOGIC_OVERVOLTAGE` | 填了 `logicVoltageV`（如 3.3）的模块，信号脚接到高出 0.25V 以上的网络（如 5V） | 加电平转换或改接 3.3V；包里 `fiveVoltTolerant` 白名单的脚不报 |
+| `NC_PIN_CONNECTED` | 在 `nc` 里声明“故意不接”，却又接进了网络 | 删 `nc` 或删接线，二选一 |
+| `PACK_PINMAP_DATASHEET_MISMATCH` | 模块包 `pinMap` 与包内登记的官方引脚表 `datasheetPins` 对不上 | 按照片/官方图修模块包脚表，不要改连线表迁就 |
+| `PIN_UNDECLARED_UNCONNECTED`（提醒） | 功能脚（RST/TX/RX/EN…）空着又没声明 | 故意不接就写进 `nc`，否则补线 |
+| `I2C_BUS_INCOMPLETE`（提醒） | I2C 只接了 SDA 没接 SCL（或反过来） | 补另一根 |
+
+`nc` 写法：顶层 `"nc": ["主控.5V", "主控.RST"]`，或槽位级 `slots[i].nc: ["RST"]`。它不是“忽略整个槽位”的开关，是“这个脚我确认不接”的签字，只放行被点名的脚。
+
 ### 5.4 超出区块能力时怎么派生：`derive-block` 脚手架
 
 固定电压芯片不能硬改输出、功率主件不能乱删，所以“要别的电压/更大电流/不同接口”的正道是**派生新区块包**，流程五步：

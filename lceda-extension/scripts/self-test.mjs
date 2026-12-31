@@ -34,12 +34,18 @@ async function okAsync(name, fn) {
 
 console.log('== 1. 纯逻辑规则测试 ==');
 
-ok('内置包数量为 7，id 与文件名一致', () => {
+ok('内置包与 carrier-mcp/packs 有效包动态一致，id 与文件名一致', () => {
   const ids = Object.keys(packs).sort();
-  assert.equal(ids.length, 7);
-  for (const f of fs.readdirSync('D:/扩展板/carrier-mcp/packs').filter((f) => f.endsWith('.json'))) {
+  const packsDir = process.env.CARRIER_PACKS_SRC || 'D:/扩展板/carrier-mcp/packs';
+  let validCount = 0;
+  for (const f of fs.readdirSync(packsDir).filter((f) => f.endsWith('.json'))) {
+    const p = JSON.parse(fs.readFileSync(path.join(packsDir, f), 'utf8'));
+    if (!p || typeof p.id !== 'string' || !Array.isArray(p.instances) || !p.instances.length) continue;
+    validCount++;
     assert.ok(ids.includes(f.replace(/\.json$/, '')), '缺少包 ' + f);
   }
+  assert.ok(validCount > 0);
+  assert.equal(ids.length, validCount);
 });
 
 ok('默认示例在不勾选未核实放行时通过校验与 prepareBuild', () => {
@@ -552,7 +558,7 @@ await okAsync('音频包勾选放行后板上印 孔数待核', async () => {
   const { eda, state } = createMockEda();
   const plan = {
     projectName: '音频孔数待核测试',
-    slots: [{ id: '音频', pack: 'audio-es7210-es8311-ns4150b-10p' }],
+    slots: [{ id: '音频', pack: 'audio-es8311-ns4150b-10p' }],
     nets: [{ name: 'CLK', pins: ['音频.1', '音频.2'] }]
   };
   // pinMap 全 null 的包按脚号 1、2 连接
@@ -591,7 +597,7 @@ await okAsync('当前工程生成：避开已有 J1 位号、保留原有 11 层
 // ---------------- iframe 打包产物检查 ----------------
 console.log('== 4. iframe/index.html 自包含与语法检查 ==');
 
-ok('iframe/index.html 内联脚本均能通过语法解析，且无外链 script/link、无 fetch 调用', () => {
+ok('iframe/index.html 内联脚本均能通过语法解析，无外链资源，且网络访问仅限 127.0.0.1 本机桥接', () => {
   const html = fs.readFileSync(path.join(ROOT, 'iframe', 'index.html'), 'utf8');
   const scripts = [];
   const re = /<script>([\s\S]*?)<\/script>/g;
@@ -600,7 +606,15 @@ ok('iframe/index.html 内联脚本均能通过语法解析，且无外链 script
   assert.equal(scripts.length, 3);
   scripts.forEach((code, i) => {
     assert.doesNotThrow(() => new vm.Script(code, { filename: 'iframe-inline-' + i + '.js' }), '第 ' + i + ' 段内联脚本语法错误');
-    assert.ok(!/\bfetch\s*\(/.test(code), '内联脚本中不应调用 fetch');
+    if (i < 2) {
+      assert.ok(!/\bfetch\s*\(/.test(code), '包数据与逻辑脚本不应调用 fetch');
+    } else {
+      assert.ok(code.includes('window.CarrierPanelBridge'), '第 3 段脚本应内联 AI 直连客户端');
+      const urls = code.match(/https?:\/\/[^\s'"`)]+/g) || [];
+      for (const u of urls) {
+        assert.ok(u.startsWith('http://127.0.0.1:'), '脚本中只允许出现本机回环地址字面量，发现: ' + u);
+      }
+    }
   });
   assert.ok(!/<script[^>]+src=/.test(html), '不应存在外链 script src');
   assert.ok(!/<link[^>]+href=/.test(html), '不应存在外链 link href');
@@ -648,7 +662,8 @@ await okAsync('面板内联 UI 脚本在模拟 DOM 中可完成初始化、校�
 
   const ids = ['envBar', 'packCount', 'packList', 'btnTemplate', 'btnClearPacks', 'planText', 'btnPickFile',
     'fileInput', 'btnDefault', 'btnFormat', 'fileNameLabel', 'allowUnverified', 'optAutoRoute', 'modeHint',
-    'btnRun', 'btnValidate', 'busyHint', 'progressLine', 'resultBody'];
+    'btnRun', 'btnValidate', 'busyHint', 'progressLine', 'resultBody',
+    'panelBridgeUrl', 'panelBridgeToken', 'btnPanelBridgeConnect', 'btnPanelBridgeDisconnect', 'panelBridgeStatus'];
   for (const id of ids) elements.set(id, makeEl(id));
 
   const radioNew = makeEl('rNew'); radioNew.value = 'new'; radioNew.checked = true;
@@ -698,7 +713,7 @@ await okAsync('面板内联 UI 脚本在模拟 DOM 中可完成初始化、校�
   });
   scripts.forEach((code) => vm.runInContext(code, uiCtx));
 
-  assert.equal(elements.get('packCount').textContent, '7');
+  assert.equal(elements.get('packCount').textContent, String(Object.keys(packs).length));
   assert.ok(elements.get('packList').innerHTML.includes('esp32-s3-devkitc-1-44p'));
   assert.ok(elements.get('planText').value.includes('主控.IO15'));
   assert.equal(elements.get('btnRun').textContent, '新建工程生成');
@@ -734,6 +749,45 @@ await okAsync('面板内联 UI 脚本在模拟 DOM 中可完成初始化、校�
     radioNew.checked = true; radioCur.checked = false;
     await radioNew.dispatch('change');
     assert.equal(elements.get('btnRun').textContent, '新建工程生成');
+
+    // 5) AI 直连连接/断开按钮联动（用 spy 替换 createClient，不发真实网络请求）
+    assert.equal(elements.get('panelBridgeUrl').value, 'http://127.0.0.1:19327');
+    await elements.get('btnPanelBridgeConnect').dispatch('click');
+    assert.ok(elements.get('panelBridgeStatus').textContent.includes('配对令牌'));
+    assert.equal(elements.get('btnPanelBridgeConnect').disabled, false);
+
+    let spyOpts = null, started = 0, stopped = 0;
+    const origBridge = win.CarrierPanelBridge;
+    assert.ok(origBridge && typeof origBridge.createClient === 'function', '应暴露 window.CarrierPanelBridge.createClient');
+    win.CarrierPanelBridge = {
+      createClient(opts) {
+        spyOpts = opts;
+        return {
+          start() { started++; },
+          stop() { stopped++; },
+          getState() { return { running: true }; },
+          clientId: 'spy-client'
+        };
+      }
+    };
+    try {
+      elements.get('panelBridgeToken').value = 'tok-secret';
+      await elements.get('btnPanelBridgeConnect').dispatch('click');
+      assert.ok(spyOpts && spyOpts.token === 'tok-secret' && spyOpts.url === 'http://127.0.0.1:19327');
+      assert.equal(started, 1);
+      assert.equal(elements.get('btnPanelBridgeConnect').disabled, true);
+      assert.equal(elements.get('btnPanelBridgeDisconnect').disabled, false);
+      spyOpts.onStatus('已连接 AI 大脑，正在监听指令…', { phase: 'polling' });
+      assert.ok(elements.get('panelBridgeStatus').textContent.includes('监听指令'));
+
+      await elements.get('btnPanelBridgeDisconnect').dispatch('click');
+      assert.equal(stopped, 1);
+      assert.equal(elements.get('btnPanelBridgeConnect').disabled, false);
+      assert.equal(elements.get('btnPanelBridgeDisconnect').disabled, true);
+      assert.ok(elements.get('panelBridgeStatus').textContent.includes('已断开'));
+    } finally {
+      win.CarrierPanelBridge = origBridge;
+    }
   })();
 });
 

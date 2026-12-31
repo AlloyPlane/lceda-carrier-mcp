@@ -38,9 +38,10 @@ var edaEsbuildExportName = (function () {
   async function about() {
     try {
       await eda.sys_Dialog.showInformationMessage(
-        '插排与电路区块生成器 v0.1.0\n\n' +
+        '插排与电路区块生成器 v0.2.0\n\n' +
         '点击菜单「插排生成 → 插排与电路区块生成器...」打开面板。\n' +
-        '粘贴或选择连线表 JSON，即可在当前编辑器内生成原理图与 PCB 并逐焊盘核对网络。'
+        '粘贴或选择连线表 JSON，即可在当前编辑器内生成原理图与 PCB 并逐焊盘核对网络。\n' +
+        'v0.2.0 新增「AI 直连（本机桥接）」：填入本机桥接地址与配对令牌后，外部 AI 可直接在当前窗口新建工程并画板（不动当前已打开工程）。'
       );
     } catch (e) {}
   }

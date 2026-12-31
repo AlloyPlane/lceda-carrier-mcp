@@ -1,0 +1,564 @@
+{
+  "id": "lubancat-zero-40p",
+  "name": "鲁班猫0号（LubanCat Zero W/N）40Pin插座（20P单排排母×2）",
+  "category": "mcu_socket",
+  "description": "两只 20P 单排排母（非 2×20 双排），脚距 2.54mm、排距 2.54mm。对应野火 LubanCat Zero 系列顶边 40Pin 排针：A 为物理偶数排（2,4..40，靠板顶边一行），B 为物理奇数排（1,3..39，靠板内一行），从左到右物理脚号递增。",
+  "pinoutVerified": true,
+  "mechanicsVerified": true,
+  "pinoutNote": "依据野火官方《LuBanCat Zero系列引脚图》、Zero W V2 官方机械尺寸图（LubanCat_Zero_W_EBF410067V2_机械尺寸_20230605.pdf）与结构图 LubanCat zero W PCB.PDF、Zero N V2 机械尺寸 PDF，以及 V2 原理图第22页 J7(2X20PIN) 逐脚网络交叉核对。排针方孔 pin1 在靠板内侧（奇数排）左端：偶数排 2..40 距板顶边 1.63mm，奇数排 1..39 距板顶边 4.17mm，首列距板左边缘 10.67mm。适用 LubanCat Zero W（官方板框 69.3×35mm，本包细框按四边各留 1.5mm 余量画为 72.3×38mm）；Zero N V2 排针行列位置与奇偶朝向完全一致，仅板宽 69.6mm、排针水平居中（相对本框左移 0.15mm，误差仅 0.15mm）。",
+  "applicableModule": "野火 LubanCat Zero W（69.3×35mm）40Pin 排针；几何兼容 Zero N V2（69.6×35mm）",
+  "datasheetUrl": "https://www.lubancat.com/",
+  "verifiedLevel": "L0-reference",
+  "silkTitle": "LubanCat-Zero",
+  "mechanical": {
+    "pitchMm": 2.54,
+    "rows": 2,
+    "rowSpacingMm": 2.54,
+    "type": "排母 2.54mm 20P 单排 ×2"
+  },
+  "pinAliases": {
+    "3.3V": "3V3"
+  },
+  "instances": [
+    {
+      "lcsc": "C56435444",
+      "deviceUuid": "23dabeaf02ab442f88fe2c28d1277432",
+      "footprintName": "HDR-TH_20P-P2.54-V-F-2",
+      "pinCount": 20,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        51.05,
+        2.75
+      ],
+      "padLayoutNote": "20P 单排排母实测：20 个焊盘，脚距 100mil(2.54mm)，pad \"1\" 在 x 最小端且为 RECT 方形焊盘；从左到右 pad 1..20，第 k 个焊盘相对本排中心 dx=(k-10.5)*2.54 mm",
+      "subKey": "A",
+      "label": "上排 A（物理偶数脚 2,4..40，20P排母）",
+      "relCenterMm": [
+        0,
+        0
+      ],
+      "labelSide": "top",
+      "labelOffsetMm": 3.4,
+      "titleExtraGapMm": -12.5,
+      "pinMap": {
+        "1": "5V",
+        "2": "5V",
+        "3": "GND",
+        "4": "GPIO2_C5",
+        "5": "GPIO2_C6",
+        "6": "GPIO0_C2",
+        "7": "GND",
+        "8": "GPIO2_C3",
+        "9": "GPIO2_C4",
+        "10": "GND",
+        "11": "GPIO1_B2",
+        "12": "GPIO4_C6",
+        "13": "GPIO1_B3",
+        "14": "GPIO3_B3",
+        "15": "GND",
+        "16": "GPIO3_B6",
+        "17": "GND",
+        "18": "GPIO3_A5",
+        "19": "GPIO3_A6",
+        "20": "GPIO3_A7"
+      },
+      "bodyOutlineMm": {
+        "sizeMm": [
+          72.3,
+          38
+        ],
+        "offsetMm": [
+          -0.15,
+          -15.87
+        ],
+        "note": "细框=官方板框 69.3×35mm 四边各留 1.5mm 余量后的 72.3×38mm（中心不变），粗框=细框四边再外扩 1.5mm 警戒线（75.3×41mm）。相对 A 排（偶数排，距官方板顶边 1.63mm）中心：框中心向左偏 0.15mm（官方排针中心距左板边 34.80mm，板中心 34.65mm），向下偏 15.87mm（17.5-1.63=15.87mm，dy 负值代表向下）。只挂在 A 实例上，B 不重复画框。"
+      },
+      "extraSilkTexts": [
+        {
+          "text": "1脚",
+          "dxMm": -28.2,
+          "dyMm": 6.4,
+          "font": "宋体",
+          "fontSize": 40,
+          "lineWidth": 7,
+          "rot": 0
+        },
+        {
+          "text": "2",
+          "dxMm": -24.13,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "4",
+          "dxMm": -21.59,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "6",
+          "dxMm": -19.05,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "8",
+          "dxMm": -16.51,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "10",
+          "dxMm": -13.97,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "12",
+          "dxMm": -11.43,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "14",
+          "dxMm": -8.89,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "16",
+          "dxMm": -6.35,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "18",
+          "dxMm": -3.81,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "20",
+          "dxMm": -1.27,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "22",
+          "dxMm": 1.27,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "24",
+          "dxMm": 3.81,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "26",
+          "dxMm": 6.35,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "28",
+          "dxMm": 8.89,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "30",
+          "dxMm": 11.43,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "32",
+          "dxMm": 13.97,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "34",
+          "dxMm": 16.51,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "36",
+          "dxMm": 19.05,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "38",
+          "dxMm": 21.59,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "40",
+          "dxMm": 24.13,
+          "dyMm": 9.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "1",
+          "dxMm": -24.13,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "3",
+          "dxMm": -21.59,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "5",
+          "dxMm": -19.05,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "7",
+          "dxMm": -16.51,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "9",
+          "dxMm": -13.97,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "11",
+          "dxMm": -11.43,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "13",
+          "dxMm": -8.89,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "15",
+          "dxMm": -6.35,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "17",
+          "dxMm": -3.81,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "19",
+          "dxMm": -1.27,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "21",
+          "dxMm": 1.27,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "23",
+          "dxMm": 3.81,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "25",
+          "dxMm": 6.35,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "27",
+          "dxMm": 8.89,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "29",
+          "dxMm": 11.43,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "31",
+          "dxMm": 13.97,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "33",
+          "dxMm": 16.51,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "35",
+          "dxMm": 19.05,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "37",
+          "dxMm": 21.59,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "39",
+          "dxMm": 24.13,
+          "dyMm": 6.4,
+          "font": "default",
+          "fontSize": 44,
+          "lineWidth": 7,
+          "rot": 90
+        },
+        {
+          "text": "GND",
+          "dxMm": -19.05,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": -13.97,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": -8.89,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": -1.27,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": 6.35,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": 11.43,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": 16.51,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        },
+        {
+          "text": "GND",
+          "dxMm": 24.13,
+          "dyMm": 12.4,
+          "font": "default",
+          "fontSize": 50,
+          "lineWidth": 9,
+          "rot": 0
+        }
+      ]
+    },
+    {
+      "lcsc": "C56435444",
+      "deviceUuid": "23dabeaf02ab442f88fe2c28d1277432",
+      "footprintName": "HDR-TH_20P-P2.54-V-F-2",
+      "pinCount": 20,
+      "pinPitchMm": 2.54,
+      "sizeMm": [
+        51.05,
+        2.75
+      ],
+      "padLayoutNote": "20P 单排排母实测：20 个焊盘，脚距 100mil(2.54mm)，pad \"1\" 在 x 最小端且为 RECT 方形焊盘；从左到右 pad 1..20，第 k 个焊盘相对本排中心 dx=(k-10.5)*2.54 mm",
+      "subKey": "B",
+      "label": "下排 B（物理奇数脚 1,3..39，20P排母）",
+      "relCenterMm": [
+        0,
+        2.54
+      ],
+      "labelSide": "bottom",
+      "labelOffsetMm": 3.4,
+      "bodyOutlineMm": null,
+      "pinMap": {
+        "1": "3V3",
+        "2": "GPIO1_A0",
+        "3": "GPIO1_A1",
+        "4": "GPIO1_A2",
+        "5": "GND",
+        "6": "GPIO1_A3",
+        "7": "GPIO1_A4",
+        "8": "GPIO1_A5",
+        "9": "3V3",
+        "10": "GPIO4_C3",
+        "11": "GPIO4_C5",
+        "12": "GPIO4_C2",
+        "13": "GND",
+        "14": "GPIO3_B4",
+        "15": "GPIO1_A7",
+        "16": "GPIO1_B0",
+        "17": "GPIO3_B1",
+        "18": "GPIO3_B2",
+        "19": "GPIO1_B1",
+        "20": "GND"
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { pinCountOfInstance, signalsOfPack } from './packs.mjs';
 import { computeLayoutChecks } from './layoutRules.mjs';
 import { computeElectricalChecks } from './electricalRules.mjs';
+import { computeWiringChecks } from './wiringIntent.mjs';
 
 export const MIL_PER_MM = 39.37007874015748;
 export const MM_PER_MIL = 1 / MIL_PER_MM;
@@ -121,7 +122,7 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
   const pinOwner = new Map(); // pinKey -> netName
 
   if (!p || typeof p !== 'object' || Array.isArray(p)) {
-    return { ok: false, errors: ['连线表必须是 JSON 对象'], warnings: [], layoutChecks: [], electricalChecks: [], issues: [], summary: {}, normalizedPlan: p };
+    return { ok: false, errors: ['连线表必须是 JSON 对象'], warnings: [], layoutChecks: [], electricalChecks: [], wiringChecks: [], issues: [], summary: {}, normalizedPlan: p };
   }
   if (!p.projectName || typeof p.projectName !== 'string') {
     const msg = '缺少必填字段 projectName（工程名，字符串）';
@@ -132,7 +133,7 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
     const msg = 'slots 必须是非空数组（至少放一个卡槽）';
     errors.push(msg);
     issues.push({ path: 'slots', code: 'EMPTY_SLOTS', message: msg });
-    return { ok: false, errors, warnings, layoutChecks: [], electricalChecks: [], issues, summary: {}, normalizedPlan: p };
+    return { ok: false, errors, warnings, layoutChecks: [], electricalChecks: [], wiringChecks: [], issues, summary: {}, normalizedPlan: p };
   }
 
   const opts = {
@@ -145,6 +146,8 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
     headless: true,
     portCheck: true,
     electricalCheck: true,
+    intentCheck: true,
+    strictWiring: true,
     ...(p.options || {})
   };
 
@@ -285,6 +288,44 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
     }
   }
 
+  // nc（故意不接）声明：连线表顶层 nc: ["槽位.引脚", ...] 或槽位内 nc: ["引脚", ...]（相对本槽位）。声明的脚不再被当成漏接。
+  const ncKeys = new Set();
+  const addNcRef = (refRaw, refPath, entry) => {
+    const ref = String(refRaw || '').trim();
+    if (!ref) { errors.push(refPath + ' 含空的 nc 引用'); return; }
+    let target = entry, sel = ref;
+    if (!target) {
+      const dot = ref.indexOf('.');
+      const slotId = ref.slice(0, dot);
+      sel = ref.slice(dot + 1);
+      target = slotResolved.find((x) => x.plan.id === slotId);
+      if (!target || dot <= 0 || !sel) {
+        const msg = 'nc 引用 "' + ref + '" 无法解析（应写 "槽位id.信号名或脚号"，且槽位要在 slots 列表中）';
+        errors.push(msg);
+        issues.push({ path: refPath, code: 'UNKNOWN_NC_REF', message: msg, options: [...slotMap.keys()] });
+        return;
+      }
+    }
+    const r = resolveSelector(target.plan, target.pack, sel);
+    if (!r || r.error) {
+      const msg = 'nc 引用 "' + ref + '" 出错：' + (r && r.error ? r.error : '未知引用');
+      errors.push(msg);
+      issues.push({ path: refPath, code: 'UNKNOWN_NC_REF', message: msg, options: signalsOfPack(target.pack) });
+      return;
+    }
+    for (const rp of r) ncKeys.add(rp.key);
+  };
+  if (p.nc !== undefined && p.nc !== null) {
+    if (!Array.isArray(p.nc)) { errors.push('nc 必须是数组（故意不接的引脚引用列表，如 ["主控.RST"]）'); issues.push({ path: 'nc', code: 'INVALID_NC', message: 'nc 必须是数组' }); }
+    else for (const [i, ref] of p.nc.entries()) addNcRef(ref, 'nc[' + i + ']', null);
+  }
+  for (const entry of slotResolved) {
+    const w = entry.plan.nc;
+    if (w === undefined || w === null) continue;
+    if (!Array.isArray(w)) { errors.push('槽位 ' + entry.plan.id + ' 的 nc 应为字符串数组 ["RST", "A.EN"]'); issues.push({ path: 'slots[' + entry.index + '].nc', code: 'INVALID_NC', message: '槽位级 nc 必须是数组' }); continue; }
+    for (const [i, ref] of w.entries()) addNcRef(ref, 'slots[' + entry.index + '].nc[' + i + ']', entry);
+  }
+
   for (const [name, pins] of resolvedNets.entries()) {
     if (pins.length < 2) warnings.push('网络 "' + name + '" 只接了 ' + pins.length + ' 个焊盘（单点网络无需布线）');
   }
@@ -297,8 +338,8 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
       totalPins += pc;
       for (const k of pinOwner.keys()) if (k.startsWith(entry.plan.id + '#' + inst.subKey + '#')) wiredKeys.add(k);
     }
-    unconnectedCount.push({ slotId: entry.plan.id, pack: entry.pack.id, totalPins, wiredPins: wiredKeys.size });
-    if (wiredKeys.size === 0) warnings.push('槽位 ' + entry.plan.id + ' 所有脚都没在连线表里指定网络（会作为纯机械卡槽摆放，属正常用法）');
+    unconnectedCount.push({ slotId: entry.plan.id, pack: entry.pack.id, totalPins, wiredPins: wiredKeys.size, ncDeclared: [...ncKeys].filter((k) => k.startsWith(entry.plan.id + '#')).length });
+    if (wiredKeys.size === 0 && ![...ncKeys].some((k) => k.startsWith(entry.plan.id + '#'))) warnings.push('槽位 ' + entry.plan.id + ' 所有脚都没在连线表里指定网络（会作为纯机械卡槽摆放，属正常用法）');
   }
 
   const summary = {
@@ -307,7 +348,9 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
     physicalComponentCount: slotResolved.reduce((a, e) => a + e.pack.instances.length, 0),
     netsCount: resolvedNets.size,
     routableNetsCount: [...resolvedNets.values()].filter((a) => a.length >= 2).length,
-    unconnected: unconnectedCount
+    unconnected: unconnectedCount,
+    ncDeclared: ncKeys.size,
+    strictWiring: opts.strictWiring !== false
   };
 
   const resolved = {
@@ -316,6 +359,23 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
     resolvedNets: [...resolvedNets.entries()].map(([name, pins]) => ({ name, pins })),
     normalizedPlan: p
   };
+
+  // 连线意图核对：引脚角色推断 + 漏接/NC 声明 + 串口与 I2C 配对。strictWiring（默认开）时确定性错误阻断 ok。
+  let wiringChecks = [];
+  if (slotResolved.length && opts.intentCheck !== false) {
+    try {
+      const ic = computeWiringChecks({ slotResolved, resolvedNets: resolved.resolvedNets, pinOwner, ncKeys, opts });
+      wiringChecks = Array.isArray(ic.wiringChecks) ? ic.wiringChecks : [];
+      if (Array.isArray(ic.warnings)) warnings.push(...ic.warnings);
+      for (const bi of ic.blockingIssues || []) {
+        errors.push(bi.message);
+        issues.push({ path: bi.path, code: bi.code, message: bi.message, hint: bi.hint });
+      }
+    } catch {
+      wiringChecks = [];
+    }
+  }
+
   let layoutChecks = [];
   if (slotResolved.length && opts.portCheck !== false) {
     try {
@@ -338,7 +398,7 @@ export function validateWiringTable(rawPlan, rawPackMap) { // @接口
       electricalChecks = [];
     }
   }
-  return { ok: errors.length === 0, errors, warnings, layoutChecks, electricalChecks, issues, summary, resolved, normalizedPlan: p };
+  return { ok: errors.length === 0, errors, warnings, layoutChecks, electricalChecks, wiringChecks, issues, summary, resolved, normalizedPlan: p };
 }
 
 // Compute board placement in mm (origin top-left of board interior, y grows downward)

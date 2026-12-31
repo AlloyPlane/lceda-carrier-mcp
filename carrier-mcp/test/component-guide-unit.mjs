@@ -10,6 +10,7 @@ import {
   readComponentResource,
   CORE_COMPONENT_RULES
 } from '../lib/componentGuide.mjs';
+import { listRoutingResources } from '../lib/routingGuide.mjs';
 
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FULL_URI = 'lceda-carrier://guide/component-basics';
@@ -145,8 +146,9 @@ async function testServer(expectedResources) {
   child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
 
   const listMsg = await rpc('resources/list', {});
-  record('服务：resources/list 返回列表与库函数 listComponentResources() 一致',
-    Boolean(listMsg.result && JSON.stringify(listMsg.result.resources) === JSON.stringify(expectedResources)),
+  const expectedAllResources = [...expectedResources, ...listRoutingResources()];
+  record('服务：resources/list 返回列表与元器件+布线库函数合并结果一致',
+    Boolean(listMsg.result && JSON.stringify(listMsg.result.resources) === JSON.stringify(expectedAllResources)),
     listMsg.error || (listMsg.result && listMsg.result.resources && listMsg.result.resources.length));
 
   const fullUri = expectedResources[0].uri;

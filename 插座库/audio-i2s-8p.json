@@ -1,0 +1,56 @@
+{
+  "id": "audio-i2s-8p",
+  "name": "8P 音频模块插座（I2S）",
+  "socket": {
+    "type": "排母 2.54mm",
+    "rows": 1,
+    "pins_per_row": 8,
+    "pitch_mm": 2.54
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "按实物模块尺寸留空位"
+  },
+  "pins_common_order": [
+    "VCC",
+    "GND",
+    "LRCLK",
+    "BCLK",
+    "DIN",
+    "WS",
+    "SCK",
+    "SD"
+  ],
+  "pins_usage": {
+    "minimal": [
+      "VCC",
+      "GND"
+    ],
+    "note": "DIN=I2S数据输入；SD常见于功放关机/模式控制（具体电平逻辑看模块方案）；LRCLK与WS、BCLK与SCK在I2S里通常是同类时钟信号，接线前核实模块实际电路"
+  },
+  "keepout": {
+    "body_outline": true,
+    "note": "按实物尺寸留空位，固定孔可选"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "用户直接提供 8 针模块引脚顺序",
+    "pending": "具体芯片型号未说明；未附实物丝印照片复核，接线前确认 1 脚在 VCC 端"
+  },
+  "carrier_silk_pinmap_2026_12_29": {
+    "padNumber_to_name_1_to_8": [
+      "VCC",
+      "GND",
+      "LRCLK",
+      "BCLK",
+      "DIN",
+      "WS",
+      "SCK",
+      "SD"
+    ],
+    "status": "未核实（用户提供顺序，丝印注明 针序待核）",
+    "source": "用户 2026-12-29 对话提供：VCC GND LRCLK BCLK DIN WS SCK SD",
+    "note": "只表示每个焊盘号对应的名字"
+  }
+}

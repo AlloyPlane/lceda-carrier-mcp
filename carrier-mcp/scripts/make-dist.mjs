@@ -13,7 +13,7 @@ const stagePkg = path.join(stageRoot, 'lceda-carrier-mcp');
 fs.rmSync(stageRoot, { recursive: true, force: true });
 fs.mkdirSync(stagePkg, { recursive: true });
 
-const topFiles = ['server.mjs', 'cli.mjs', 'package.json', 'README.md', 'AGENT-PROMPT.md', 'config.local.example.json'];
+const topFiles = ['server.mjs', 'cli.mjs', 'package.json', 'README.md', 'AGENT-PROMPT.md', 'DESIGN-RULES.md', 'COMPONENT-GUIDE.md', 'ROUTING-GUIDE.md', 'config.local.example.json'];
 for (const f of topFiles) {
   const src = path.join(PKG_ROOT, f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(stagePkg, f));

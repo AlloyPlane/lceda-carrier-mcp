@@ -4,6 +4,8 @@ import { PKG_ROOT, findProjectsDir, getDefaultSysLib } from './bridge.mjs';
 import { loadPacks, signalsOfPack, deriveVerifiedLevel } from './packs.mjs';
 import { validateWiringTable, computeLayout } from './wiring.mjs';
 import { SCH_BUILD_BODY, PCB_BUILD_BODY, PING_EDA_BODY } from './edaScripts.mjs';
+import { runPcbVerification } from './pcbVerify.mjs';
+import { evaluateAutoRoute } from './routeResult.mjs';
 
 async function waitSessionBridgeReady(bridge, sid) { // @内部 等待无头会话的 eda 扩展通信桥就绪，避免长脚本被丢弃
   let lastErr = '';
@@ -57,7 +59,7 @@ export async function buildCarrierPcb(a, bridge) {
   const plan = parsePlanArg(a);
   if (a.sessionId) plan.sessionId = a.sessionId;
   const optsIn = { ...(plan.options || {}) };
-  for (const k of ['autoRoute', 'silk', 'isolatedSession', 'keepSessionOpen', 'headless', 'allowUnverifiedPinout', 'allowProvisionalMechanics']) {
+  for (const k of ['autoRoute', 'silk', 'isolatedSession', 'keepSessionOpen', 'headless', 'allowUnverifiedPinout', 'allowProvisionalMechanics', 'verifyPcb', 'autoBridgeVias']) {
     if (a[k] !== undefined) optsIn[k] = a[k];
   }
   plan.options = optsIn;
@@ -65,7 +67,7 @@ export async function buildCarrierPcb(a, bridge) {
   const { byId } = loadPacks(extraDirs);
   const v = validateWiringTable(plan, byId);
   if (!v.ok) {
-    return { ok: false, stage: 'validate', errors: v.errors, warnings: v.warnings, layoutChecks: v.layoutChecks || [], electricalChecks: v.electricalChecks || [], issues: v.issues || [], summary: v.summary, hint: '连线表未通过校验，未对嘉立创EDA做任何修改。请按 issues 的 path/code/options/hint 只改出错字段后重试（最多3轮），或先调 list_slot_packs / list_block_packs 核对货架。' };
+    return { ok: false, stage: 'validate', errors: v.errors, warnings: v.warnings, layoutChecks: v.layoutChecks || [], electricalChecks: v.electricalChecks || [], wiringChecks: v.wiringChecks || [], issues: v.issues || [], summary: v.summary, hint: '连线表未通过校验，未对嘉立创EDA做任何修改。请按 issues 的 path/code/options/hint 只改出错字段后重试（最多3轮），或先调 list_slot_packs / list_block_packs 核对货架。' };
   }
   const { opts, slotResolved } = v.resolved;
   const projectsDir = findProjectsDir(a.projectsDir || plan.projectsDir);
@@ -113,7 +115,7 @@ export async function buildCarrierPcb(a, bridge) {
   }));
 
   const friendly = plan.projectName;
-  const internal = 'carrier_' + Date.now().toString(36);
+  const internal = 'carrier_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   let sid = null, ownedSession = false;
   try {
     if (plan.sessionId) {
@@ -162,7 +164,7 @@ export async function buildCarrierPcb(a, bridge) {
       if (!screenshotPath) {
         const dir = path.join(PKG_ROOT, 'work', 'screenshots');
         fs.mkdirSync(dir, { recursive: true });
-        screenshotPath = path.join(dir, friendly.replace(/[^\w一-龥-]/g, '_') + '-' + Date.now() + '.png');
+        screenshotPath = path.join(dir, friendly.replace(/[^\w一-龥-]/g, '_') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.png');
       }
       fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
       fs.writeFileSync(screenshotPath, Buffer.from(pcbRes.b64, 'base64'));
@@ -176,14 +178,42 @@ export async function buildCarrierPcb(a, bridge) {
     }
 
     const netOk = pcbRes.mismatches.length === 0 && pcbRes.netChecked === expectedNets.length;
-    const arOk = opts.autoRoute === false ? null : (pcbRes.autoRouting ? Boolean(pcbRes.autoRouting.success) : false);
+    const autoRouteCheck = evaluateAutoRoute(pcbRes.autoRouting, { autoRouteEnabled: opts.autoRoute !== false });
+    const arOk = autoRouteCheck.ok;
+    const wantVerify = opts.verifyPcb !== false;
+    const wantBridge = opts.autoBridgeVias !== undefined ? Boolean(opts.autoBridgeVias) : Boolean(wantVerify && opts.autoRoute !== false);
+    let verification = null;
+    if (wantVerify || wantBridge) { // @处理 自动布线完成后做 DRC/网表/铜皮几何核对，并按开关自动补过孔搭接子段
+      try {
+        verification = await runPcbVerification(bridge, sid, {
+          pcbUuid: schRes.pcbUuid,
+          pageUuid: schRes.pageUuid,
+          schematicUuid: schRes.schematicUuid,
+          verifyPcb: wantVerify,
+          autoBridgeVias: wantBridge,
+          powerDomains: plan.powerDomains || opts.powerDomains || null,
+          // 丝印脚号核对期望表：按布局时的 padNames 生成（关丝印则传空表 = 跳过）
+          silkExpect: opts.silk === false ? [] : placements.flatMap((p) => Object.entries(p.padNames || {})
+            .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+            .map(([num, label]) => ({ designator: p.designator, pinNumber: String(num), label: String(label) }))),
+          silkMaxDistMm: Number(opts.pinLabelOffsetMm || 3.5) + 4.5 // @内部 标签离本行焊盘 3.5mm，留足斜向余量
+        });
+      } catch (e) {
+        const msg = String(e && e.message || e);
+        verification = { ok: false, error: msg, drcState: null, drcTotal: null, netlistMismatches: [], geometryShorts: [], geometryOpens: [], m3Violations: [], powerRailShorts: [], silkLabels: { ok: true, skipped: true, checked: 0, mismatches: [], missing: [], overPads: [] }, bridgedSegments: 0, warnings: ['布线后自动核对执行异常：' + msg] };
+      }
+    }
     const keepOpen = opts.keepSessionOpen === true;
     const warnings = [...v.warnings];
     if (pcbRes.outOfBoard && pcbRes.outOfBoard.length) warnings.push('有焊盘超出板框，请放大 boardOutlineMm 或缩小槽位间距: ' + pcbRes.outOfBoard.join(','));
     if (!pcbRes.b64 && opts.screenshot !== false) warnings.push('截图未生成（隐藏会话或无渲染画布时可能发生），工程与连线数据已正常保存');
+    if (verification && Array.isArray(verification.warnings)) warnings.push(...verification.warnings);
+    if (arOk === false) {
+      warnings.push('自动布线未全部布通：' + (autoRouteCheck.reason || '未知原因') + (autoRouteCheck.failedNets.length ? '（未布通网络：' + autoRouteCheck.failedNets.slice(0, 20).join(', ') + (autoRouteCheck.failedNets.length > 20 ? ' 等' : '') + '）' : '') + '。autoRouting.success 仅代表流程走完，本次 ok=false，不能当作布线完成。');
+    }
 
     return {
-      ok: Boolean(netOk && (arOk === null || arOk === true)),
+      ok: Boolean(netOk && (arOk === null || arOk === true) && (!verification || verification.ok)),
       stage: 'done',
       projectName: friendly,
       projectUuid: schRes.projectUuid,
@@ -198,16 +228,19 @@ export async function buildCarrierPcb(a, bridge) {
       designators: placements.map((p) => ({ slotId: p.slotId, subKey: p.subKey, designator: p.designator, targetCenterMm: p.targetCenterMm })),
       netVerification: { checked: pcbRes.netChecked, ok: netOk, mismatches: pcbRes.mismatches },
       autoRouting: pcbRes.autoRouting,
+      autoRouteCheck,
       autoRouteError: pcbRes.autoRouteError,
+      verification,
       silkStringsCreated: pcbRes.silkCreated,
       screenshotPath,
       boardOutlineMil: pcbRes.outline,
       warnings,
       layoutChecks: v.layoutChecks || [],
       electricalChecks: v.electricalChecks || [],
+      wiringChecks: v.wiringChecks || [], // @接口 连线意图核对结果透传（阻断项已在 validate 阶段拦下，这里只剩 warn 级提醒）
       summary: v.summary,
       howToOpen: '人工查看：在嘉立创EDA专业版里通过 文件→打开→工程 选择 ' + (projectFile || projectDir || '对应工程目录') + '。AI/脚本重开并继续调用 API：lceda-pro.exe open --path "' + (projectFile || '') + '" --headless true（拿到 sessionId 后用 invoke / run_eda_js；不要对未打开该工程的会话直接调 openProject(旧工程uuid)，实测会返回 false 并导致随后 openDocument 挂起超时）',
-      note: '连线网络已逐个焊盘核对；未核实针序的卡槽已用丝印注明 针序待核。下单前请检查 DRC 与大电流走线（大电流线不在本插排上）' + ((v.layoutChecks && v.layoutChecks.length) ? '；注意：warnings 中有 ' + v.layoutChecks.length + ' 条端口净空/布局几何提醒（详见 layoutChecks），请人工核对插口朝向、板边距离与元件间距后再下单' : '') + ((v.electricalChecks && v.electricalChecks.length) ? '；注意：warnings 中有 ' + v.electricalChecks.length + ' 条电气核算提醒（详见 electricalChecks），请人工核对电压匹配、电流预算与稳压器散热后再下单' : '')
+      note: (verification ? (verification.ok ? '布线后自动核对通过（DRC/原理图逐脚网络/铜皮几何连通/M3 净距/丝印脚号）；' : '警告：布线后自动核对未通过（verification.ok=false），详见 verification 字段，不能把当前结果当成已合格板子；') : '') + '连线网络已逐个焊盘核对；未核实针序的卡槽已用丝印注明 针序待核。下单前请检查 DRC 与大电流走线（大电流线不在本插排上）' + ((v.layoutChecks && v.layoutChecks.length) ? '；注意：warnings 中有 ' + v.layoutChecks.length + ' 条端口净空/布局几何提醒（详见 layoutChecks），请人工核对插口朝向、板边距离与元件间距后再下单' : '') + ((v.electricalChecks && v.electricalChecks.length) ? '；注意：warnings 中有 ' + v.electricalChecks.length + ' 条电气核算提醒（详见 electricalChecks），请人工核对电压匹配、电流预算与稳压器散热后再下单' : '')
     };
   } finally {
     if (ownedSession && sid && !opts.keepSessionOpen) {

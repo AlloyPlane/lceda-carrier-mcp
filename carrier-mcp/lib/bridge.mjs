@@ -77,6 +77,12 @@ export function getDefaultSysLib() {
   return process.env.LCEDA_SYS_LIB || (localCfg && localCfg.sysLib) || SYS_LIB_DEFAULT;
 }
 
+function isUserWindowSession(s) {
+  if (!s) return true;
+  if (s.origin) return s.origin === 'user';
+  return s.headless === false;
+}
+
 function parseCliOutput(stdout, stderr) {
   const text = (stdout || '').trim();
   if (text) {
@@ -106,6 +112,9 @@ export class EdaBridge {
       }, (err, stdout, stderr) => {
         let parsed = null;
         try { parsed = parseCliOutput(stdout, stderr); } catch (pe) { parsed = null; }
+        this.lastCallMeta = parsed && typeof parsed === 'object'
+          ? { ok: parsed.ok, durationMs: parsed.durationMs ?? null, logs: parsed.logs ?? null }
+          : null;
         if (err && !parsed) {
           reject(new Error('嘉立创 CLI 执行失败: ' + (err.message || '') + ' ' + String(stderr || '').slice(0, 400)));
           return;
@@ -137,23 +146,46 @@ export class EdaBridge {
   }
 
   async closeSession(sessionId, destroy = true) {
+    if (!sessionId) return { closed: false, reason: 'missing sessionId' };
+    this.lastCloseError = null;
     try {
+      const list = await this.listSessions();
+      const target = list.find((s) => s && String(s.sessionId) === String(sessionId) && s.status === 'alive');
+      if (!target) return { closed: false, alreadyClosed: true };
+      if (isUserWindowSession(target)) {
+        return { closed: false, refused: true, reason: '安全红线：拒绝关闭用户窗口会话（origin=user）sessionId=' + sessionId };
+      }
       await this.runCli(['session', 'close', '--session', sessionId, '--destroy', destroy ? 'true' : 'false'], 30000);
-    } catch {}
+      return { closed: true };
+    } catch (e) {
+      this.lastCloseError = String(e && e.message || e);
+      return { closed: false, error: this.lastCloseError };
+    }
   }
 
   async resolveSession({ sessionId, preferTitle } = {}) {
     const wanted = sessionId || process.env.LCEDA_SESSION;
     const list = await this.listSessions();
     const alive = list.filter((s) => s && s.status === 'alive');
+    const brief = (arr) => arr.map((s) => String(s.sessionId) + '(' + (s.origin || (s.headless === false ? 'visible' : 'cli')) + ':' + String(s.title || '').slice(0, 30) + ')').join(', ');
     if (wanted) {
       const hit = alive.find((s) => String(s.sessionId) === String(wanted));
       if (hit) return hit.sessionId;
       throw new Error('指定的 sessionId=' + wanted + ' 当前不在线（会话列表在线的有 ' + alive.length + ' 个）');
     }
     if (!alive.length) throw new Error('当前没有在线的嘉立创EDA会话。请先打开嘉立创EDA专业版，或在连线表 options.isolatedSession=true 使用独立会话模式');
-    const byTitle = preferTitle && alive.find((s) => String(s.title || '').includes(preferTitle));
-    return (byTitle || alive[0]).sessionId;
+    // 安全红线：未显式指定 sessionId 时绝不回退到 alive[0]，绝不自动操作用户窗口（origin=user）
+    const candidates = alive.filter((s) => !isUserWindowSession(s));
+    if (preferTitle) {
+      const byTitle = candidates.find((s) => String(s.title || '').includes(preferTitle));
+      if (byTitle) return byTitle.sessionId;
+      throw new Error('未找到标题含 "' + preferTitle + '" 的 CLI 独立会话，拒绝回退到其它会话或用户窗口。请显式传 sessionId 或改用 isolatedSession:true。当前在线会话: ' + brief(alive));
+    }
+    if (candidates.length === 1) return candidates[0].sessionId;
+    if (candidates.length > 1) {
+      throw new Error('当前有 ' + candidates.length + ' 个非用户会话在线，无法确定目标，请显式传 sessionId（可用 check_environment 查看）：' + brief(candidates));
+    }
+    throw new Error('当前在线会话均为用户窗口（origin=user），安全红线禁止在未显式传 sessionId 时自动操作用户窗口。请显式传 sessionId（须已获用户同意），或用 lceda-pro.exe open --headless true 开独立隐藏会话。当前在线会话: ' + brief(alive));
   }
 
   async invoke({ sessionId, scriptBody, args = {}, timeoutMs, extUuid = 'eda' }) {

@@ -171,7 +171,7 @@ export function buildQoderPlugin(opts = {}) { // @接口
   fs.mkdirSync(path.join(stageDir, '.qoder-plugin'), { recursive: true });
 
   const runtimeDir = path.join(stageDir, 'runtime');
-  for (const f of ['server.mjs', 'cli.mjs', 'package.json', 'README.md', 'AGENT-PROMPT.md', 'DESIGN-RULES.md', 'COMPONENT-GUIDE.md', 'config.local.example.json']) {
+  for (const f of ['server.mjs', 'cli.mjs', 'package.json', 'README.md', 'AGENT-PROMPT.md', 'DESIGN-RULES.md', 'COMPONENT-GUIDE.md', 'ROUTING-GUIDE.md', 'config.local.example.json']) {
     copyFile(path.join(PKG_ROOT, f), path.join(runtimeDir, f));
   }
   copyDirMjs(path.join(PKG_ROOT, 'lib'), path.join(runtimeDir, 'lib'));
@@ -181,13 +181,14 @@ export function buildQoderPlugin(opts = {}) { // @接口
 
   if (!fs.existsSync(path.join(runtimeDir, 'server.mjs'))) throw new Error('缺少 runtime/server.mjs');
   if (!fs.existsSync(path.join(runtimeDir, 'COMPONENT-GUIDE.md'))) throw new Error('缺少 runtime/COMPONENT-GUIDE.md');
+  if (!fs.existsSync(path.join(runtimeDir, 'ROUTING-GUIDE.md'))) throw new Error('缺少 runtime/ROUTING-GUIDE.md');
   if (fs.existsSync(path.join(runtimeDir, 'config.local.json'))) throw new Error('禁止把本机 config.local.json 打进发布包');
 
   const manifest = {
     name: 'lceda-carrier',
     displayName: '嘉立创扩展板出板工具箱',
     version,
-    description: '在嘉立创EDA专业版里拼画插排扩展板与电源区块板：7 个 MCP 工具、元器件常识手册资源与标准作业 Skill，自动布线并逐焊盘核对网络。',
+    description: '在嘉立创EDA专业版里拼画插排扩展板与电源区块板：7 个 MCP 工具、元器件常识与 PCB 布线手册资源、标准作业 Skill，自动布线并逐焊盘核对网络。', // @接口
     author: { name: 'AlloyPlane' },
     license: 'MIT',
     keywords: ['qoder-plugin', 'lceda', 'pcb', 'eda', 'electronics'],
@@ -208,9 +209,9 @@ export function buildQoderPlugin(opts = {}) { // @接口
   };
   fs.writeFileSync(path.join(stageDir, '.mcp.json'), JSON.stringify(mcpConfig, null, 2) + '\n', 'utf8');
 
-  const skillSrc = path.join(REPO_ROOT, 'skills', 'lceda-carrier', 'SKILL.md');
-  if (!fs.existsSync(skillSrc)) throw new Error('缺少标准 Skill 源文件: ' + skillSrc);
-  copyFile(skillSrc, path.join(stageDir, 'skills', 'lceda-carrier', 'SKILL.md'));
+  const skillDirSrc = path.join(REPO_ROOT, 'skills', 'lceda-carrier');
+  if (!fs.existsSync(path.join(skillDirSrc, 'SKILL.md'))) throw new Error('缺少标准 Skill 源文件: ' + path.join(skillDirSrc, 'SKILL.md'));
+  fs.cpSync(skillDirSrc, path.join(stageDir, 'skills', 'lceda-carrier'), { recursive: true }); // @处理 连同按需阅读的 references/ 一起打包
   copyFile(path.join(REPO_ROOT, 'LICENSE'), path.join(stageDir, 'LICENSE'));
 
   const pluginReadme = [
@@ -227,7 +228,8 @@ export function buildQoderPlugin(opts = {}) { // @接口
     '- **7 个 MCP 工具**：环境体检、查卡槽包、查电路区块包、校验连线表、建板出图、单独自动布线、EDA 内执行 JS 逃生口。',
     '- **3 个预置流程提示词** + **自动注入的接线/布局/电气铁律**（每次连接自动生效）。',
     '- **MCP resources 元器件手册**：整本 `lceda-carrier://guide/component-basics` 及 9 个分章（也可直接读 `runtime/COMPONENT-GUIDE.md`）。',
-    '- **Skill `lceda-carrier`**（`skills/lceda-carrier/SKILL.md`）：标准拼板流程、派生改型指引、验收与下单前人工核对清单。',
+    '- **MCP resources PCB 布线手册**：整本 `lceda-carrier://guide/pcb-routing` 及 9 个分章（回流路径与电源分路、线宽过孔、2.54 排针粗线几何、直线车道图、M3 安装孔、嘉立创 EDA 接口坑、四重核对验收；也可直接读 `runtime/ROUTING-GUIDE.md`）。核心布线铁律已随连接自动注入 `instructions`。',
+    '- **Skill `lceda-carrier`**（`skills/lceda-carrier/SKILL.md`）：标准拼板流程、派生改型指引、布线与电源完整性规则、四重核对验收、电源分路/模块跳帽/安装孔人工核对清单与下单前检查。',
     '',
     '## 安全提醒（重要）',
     '- 内置电路区块与未实测卡槽为 `L0-reference`（参考图未实测：按参考电路画好并核对过网络，但没打板通电测过），或针序未实测模块被拦截时，AI 必须先向你说明风险、经你同意后才放行，板上会印“参考图未实测/针序待核”丝印。',

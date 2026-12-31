@@ -1,6 +1,6 @@
 {
   "projectName": "示例_纯ESP32插座板_针序已核",
-  "description": "只用针序已核实的 ESP32 排母模块包（内部测试请改用下面另一份带真实外部网络的示例）",
+  "description": "只用针序已核实的 ESP32 排母模块包（内部测试请改用下面另一份带真实外部网络的示例）。ESP32 由自身 USB 供电，电源/地脚不进连线表，故在 nc 里显式声明“故意不接”，避免被当成漏接。",
   "options": {
     "autoRoute": true,
     "silk": true,
@@ -8,9 +8,23 @@
     "headless": true
   },
   "slots": [
-    { "id": "主控", "pack": "esp32-s3-devkitc-1-44p" }
+    {
+      "id": "主控",
+      "pack": "esp32-s3-devkitc-1-44p"
+    }
   ],
   "nets": [
-    { "name": "SIG_A", "pins": ["主控.IO15", "主控.IO7"] }
+    {
+      "name": "SIG_A",
+      "pins": [
+        "主控.IO15",
+        "主控.IO7"
+      ]
+    }
+  ],
+  "nc": [
+    "主控.5V",
+    "主控.3V3",
+    "主控.GND"
   ]
 }

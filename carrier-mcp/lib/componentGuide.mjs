@@ -95,7 +95,7 @@ export function listComponentResources() { // @接口
   const list = [{
     uri: FULL_COMPONENT_GUIDE_URI,
     name: '元器件基础与接线常识手册（完整版）',
-    description: '面向零基础的白话元器件选型、极性、封装功率、电源与通信接线常识完整手册（含机器检查对照表）',
+    description: '面向零基础的白话元器件选型、极性、封装功率、电源与通信接线常识完整手册（含机器检查对照表）。注意：整本约 36KB，日常优先读下方分章 URI 或用 CLI search-docs 检索片段，避免一次整读占满上下文',
     mimeType: 'text/markdown'
   }];
   for (const ch of model.chapters) {

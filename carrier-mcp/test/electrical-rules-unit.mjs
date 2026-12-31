@@ -41,7 +41,7 @@ const textOf = (v, code) => v.electricalChecks.filter((x) => x.code === code).ma
 {
   const { v } = runValidate({
     projectName: '基线_单LM2596',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] }],
     nets: { '12V_IN': ['电源1.DC_IN'], '5V_OUT': ['电源1.5V_OUT'], 'GND': ['电源1.GND'] }
   }, lm.byId);
@@ -56,7 +56,7 @@ ok('基线：单独 LM2596 校验 ok:true 且 electricalChecks 为空数组（�
 {
   const { v } = runValidate({
     projectName: '级联_LM2596到AMS1117',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [
       { id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] },
       { id: '稳压1', pack: amsPack.id }
@@ -82,7 +82,7 @@ ok('级联：5V 喂 AMS1117 不报输入窗口，但报 THERMAL_DISSIPATION（0.
 {
   const { v } = runValidate({
     projectName: '网络名_3V3接5V输出',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] }],
     nets: { '3V3': ['电源1.5V_OUT'], 'GND': ['电源1.GND'] }
   }, lm.byId);
@@ -94,7 +94,7 @@ ok('级联：5V 喂 AMS1117 不报输入窗口，但报 THERMAL_DISSIPATION（0.
 
   const { v: v2 } = runValidate({
     projectName: '网络名_GND接5V输出',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] }],
     nets: { 'GND': ['电源1.5V_OUT', '电源1.GND'] }
   }, lm.byId);
@@ -146,7 +146,7 @@ function syntheticBlock(id, range) {
   const blocksA = blockMapWith([dirA]);
   const { v } = runValidate({
     projectName: '输入窗口_12V在窗口内',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: 'S1', pack: 'syn-wide' }],
     nets: { '12V': ['S1.VIN'], '3V3': ['S1.OUT_3V3'], 'GND': ['S1.GND'] }
   }, blocksA);
@@ -159,7 +159,7 @@ function syntheticBlock(id, range) {
   const blocksB = blockMapWith([dirB]);
   const { v: v2 } = runValidate({
     projectName: '输入窗口_12V超出窗口',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: 'S2', pack: 'syn-narrow' }],
     nets: { '12V': ['S2.VIN'], '3V3': ['S2.OUT_3V3'], 'GND': ['S2.GND'] }
   }, blocksB);
@@ -202,7 +202,7 @@ function consumerBlock(id, cur1, cur2) {
   const blocks = blockMapWith([dirC]);
   const planFor = (packId) => ({
     projectName: '电流预算_' + packId,
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [
       { id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] },
       { id: '负载1', pack: packId }
@@ -229,7 +229,7 @@ ok('电流预算：0.8A+0.8A 接 2.5A 输出不报，1.5A+1.5A 报 CURRENT_BUDGE
 {
   const plan = {
     projectName: '关闭电气核算',
-    options: { allowUnverifiedPinout: true, electricalCheck: false },
+    options: { allowUnverifiedPinout: true, strictWiring: false, electricalCheck: false },
     blocks: [
       { id: '电源1', pack: lmPack.id, omitGroups: ['led-indicator'] },
       { id: '稳压1', pack: amsPack.id }
@@ -304,7 +304,7 @@ ok('电流预算：0.8A+0.8A 接 2.5A 输出不报，1.5A+1.5A 报 CURRENT_BUDGE
   assert.deepEqual(loadBlockPacks().invalidFiles, []);
   // Virtual pack passthrough fields exist and blockSummary carries thermalModel.
   const m = materializeBlockPlan({
-    projectName: '透传字段', options: { allowUnverifiedPinout: true },
+    projectName: '透传字段', options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: '稳压1', pack: amsPack.id, omitGroups: ['led-indicator'] }],
     nets: { '5V': ['稳压1.VIN'] }
   }, lm.byId);
@@ -372,11 +372,11 @@ ok('网络名电压解析：GND/地/0V→0，3V3/3.3V→3.3，5V→5，12V→12�
 // Robustness: a crash inside the electrical module must never fail validation.
 {
   const packMap = buildPackMap(materializeBlockPlan({
-    projectName: '崩溃兜底', options: { allowUnverifiedPinout: true },
+    projectName: '崩溃兜底', options: { allowUnverifiedPinout: true, strictWiring: false },
     blocks: [{ id: '稳压1', pack: amsPack.id }], nets: { '5V': ['稳压1.VIN'] }
   }, lm.byId));
   const plan = {
-    projectName: '崩溃兜底', options: { allowUnverifiedPinout: true },
+    projectName: '崩溃兜底', options: { allowUnverifiedPinout: true, strictWiring: false },
     slots: [{ id: '稳压1', pack: [...packMap.keys()].find((k) => k.startsWith('vblk_')) }],
     nets: [{ name: '5V', pins: ['稳压1.VIN'] }]
   };

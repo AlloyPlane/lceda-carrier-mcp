@@ -1,0 +1,33 @@
+{
+  "name": "dsh-lceda-carrier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "嘉立创EDA 载板/集成板拼板原生插件（DeepSeek Harness）：原生注册 carrier_* 工具（不受 60s MCP 超时墙限制、全量返回引脚表不被 10KB 截断）、系统提示注入安全红线、原生 Skill 与斜杠流程模板、侧边栏「载板工坊」面板（离线校验连线表/浏览货架）。",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

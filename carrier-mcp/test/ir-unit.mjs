@@ -59,7 +59,7 @@ test('2. nets 对象简写展开后与数组写法 resolvedNets 完全一致', (
   assert.ok(Array.isArray(v2.normalizedPlan.nets));
   assert.deepEqual(v2.resolved.resolvedNets, v1.resolved.resolvedNets);
   // connect / endpoints 字段兼容
-  const alt = { projectName: 'ALT', options: { allowUnverifiedPinout: true }, slots: base.slots, nets: [{ name: 'GND', connect: ['主控.GND', '陀螺仪.GND'] }] };
+  const alt = { projectName: 'ALT', options: { allowUnverifiedPinout: true, strictWiring: false }, slots: base.slots, nets: [{ name: 'GND', connect: ['主控.GND', '陀螺仪.GND'] }] };
   const va = validateWiringTable(alt, byId);
   assert.equal(va.ok, true, JSON.stringify(va.errors));
   assert.equal(va.normalizedPlan.nets[0].pins.length, 2);
@@ -121,7 +121,7 @@ test('5. buildIR 合法 plan 输出完整 IR，非法 plan 返回 ok:false', () 
       { id: '舵机', pack: 'pca9685-16ch-servo', designators: { MAIN: 'U1' } }
     ],
     nets: { GND: ['陀螺仪.GND', '舵机.GND'] },
-    options: { allowUnverifiedPinout: true }
+    options: { allowUnverifiedPinout: true, strictWiring: false }
   };
   const irBad3 = buildIR(dupDes, byId);
   assert.equal(irBad3.ok, false);

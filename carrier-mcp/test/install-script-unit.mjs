@@ -20,12 +20,13 @@ async function runCase(name, fn) {
 }
 const norm = (p) => String(p).replace(/\\/g, '/');
 const START_MARK = '# >>> lceda-carrier-mcp (managed by installer) >>>';
+const CODEX_MARK = START_MARK;
 
 (async () => {
   try {
     await runCase('1. qoder-cn：合并保留已有 MCP 与顶层设置、自动备份、真实自检出板校验、卸载移除本项', async () => {
       const home = path.join(tmpRoot, 'h1');
-      const mcpFile = path.join(home, '.qoder-cn', 'mcp.json');
+      const mcpFile = path.join(home, '.qoder-cn', 'settings.json');
       fs.mkdirSync(path.dirname(mcpFile), { recursive: true });
       fs.writeFileSync(mcpFile, JSON.stringify({ theme: 'dark', mcpServers: { 'other-srv': { command: 'foo', args: [] } } }), 'utf8');
 
@@ -36,7 +37,7 @@ const START_MARK = '# >>> lceda-carrier-mcp (managed by installer) >>>';
       assert.equal(doc1.theme, 'dark');
       assert.deepEqual(doc1.mcpServers['other-srv'], { command: 'foo', args: [] });
       assert.ok(norm(doc1.mcpServers['lceda-carrier'].args[0]).endsWith('carrier-mcp/server.mjs'));
-      assert.ok(fs.readdirSync(path.dirname(mcpFile)).some((f) => f.startsWith('mcp.json.bak-lceda-')));
+      assert.ok(fs.readdirSync(path.dirname(mcpFile)).some((f) => f.startsWith('settings.json.bak-lceda-')));
       assert.ok(fs.existsSync(path.join(home, '.qoder-cn', 'skills', 'lceda-carrier', 'SKILL.md')));
 
       await runInstaller({ clients: ['qoder-cn'], home, skipCheck: true });
@@ -107,7 +108,7 @@ const START_MARK = '# >>> lceda-carrier-mcp (managed by installer) >>>';
       const dest = path.join(home, 'persist', 'app');
       const r = await runInstaller({ clients: ['qoder-cn'], home, installTo: dest, lcedaExe: 'D:\\Tools\\lceda-pro.exe', skipCheck: true });
       assert.equal(r.relocated, true);
-      const cfg = JSON.parse(fs.readFileSync(path.join(home, '.qoder-cn', 'mcp.json'), 'utf8'));
+      const cfg = JSON.parse(fs.readFileSync(path.join(home, '.qoder-cn', 'settings.json'), 'utf8'));
       const e = cfg.mcpServers['lceda-carrier'];
       assert.ok(norm(e.args[0]).startsWith(norm(dest) + '/carrier-mcp/server.mjs'));
       assert.equal(e.env.LCEDA_PRO_EXE, 'D:\\Tools\\lceda-pro.exe');
@@ -121,7 +122,7 @@ const START_MARK = '# >>> lceda-carrier-mcp (managed by installer) >>>';
 
     await runCase('6. 目标 mcp.json 损坏时拒绝覆盖，原文件字节不变', async () => {
       const home = path.join(tmpRoot, 'h6');
-      const mcpFile = path.join(home, '.qoder-cn', 'mcp.json');
+      const mcpFile = path.join(home, '.qoder-cn', 'settings.json');
       fs.mkdirSync(path.dirname(mcpFile), { recursive: true });
       const bad = '{ broken json';
       fs.writeFileSync(mcpFile, bad, 'utf8');
@@ -130,12 +131,76 @@ const START_MARK = '# >>> lceda-carrier-mcp (managed by installer) >>>';
       assert.equal(threw, true);
       assert.equal(fs.readFileSync(mcpFile, 'utf8'), bad);
     });
+
+    await runCase('7. codex：TOML 标记块幂等插入、保留其它服务与设置、900s 超时、卸载精确移除、非托管同名段拒绝覆盖', async () => {
+      const home = path.join(tmpRoot, 'h7');
+      const codexDir = path.join(home, '.codex');
+      const tomlFile = path.join(codexDir, 'config.toml');
+      fs.mkdirSync(codexDir, { recursive: true });
+      const orig = 'model = "deepseek-chat"' + "\n\n[mcp_servers.other]\ncommand = \"foo\"\n";
+      fs.writeFileSync(tomlFile, orig, 'utf8');
+
+      const r1 = await runInstaller({ clients: ['codex'], home, skipCheck: true });
+      assert.equal(r1.ok, true);
+      const t1 = fs.readFileSync(tomlFile, 'utf8');
+      assert.ok(t1.includes('model = "deepseek-chat"') && t1.includes('[mcp_servers.other]'));
+      assert.ok(t1.includes('[mcp_servers.lceda-carrier]') && t1.includes('tool_timeout_sec = 900'));
+      assert.ok(fs.existsSync(path.join(codexDir, 'skills', 'lceda-carrier', 'SKILL.md')));
+
+      await runInstaller({ clients: ['codex'], home, skipCheck: true });
+      const t2 = fs.readFileSync(tomlFile, 'utf8');
+      assert.equal(t2.split(CODEX_MARK).length - 1, 1, '重复安装不得出现重复段');
+
+      await runInstaller({ clients: ['codex'], home, uninstall: true });
+      assert.equal(fs.readFileSync(tomlFile, 'utf8'), orig);
+      assert.ok(!fs.existsSync(path.join(codexDir, 'skills', 'lceda-carrier')));
+
+      fs.writeFileSync(tomlFile, '[mcp_servers.lceda-carrier]\ncommand = "custom-node"\n', 'utf8');
+      let threw = false;
+      try { await runInstaller({ clients: ['codex'], home, skipCheck: true }); } catch { threw = true; }
+      assert.equal(threw, true);
+      assert.ok(fs.readFileSync(tomlFile, 'utf8').includes('custom-node'));
+    });
+
+    await runCase('8. dsh-native：原生 bundle 写入 dependencies/bundles 与 junction，幂等，卸载只移除本插件', async () => {
+      const home = path.join(tmpRoot, 'h8');
+      const dshHome = path.join(home, '.dsh');
+      const profDir = path.join(dshHome, 'profiles', 'desktop');
+      fs.mkdirSync(path.join(profDir, 'node_modules'), { recursive: true });
+      const pkgFile = path.join(profDir, 'package.json');
+      const origPkg = {
+        name: 'dsh-profile-desktop', private: true,
+        dependencies: { '@local/keep-me': 'link:D:/keep' },
+        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@local/keep-me'] } }
+      };
+      fs.writeFileSync(pkgFile, JSON.stringify(origPkg, null, 2), 'utf8');
+
+      const r1 = await runInstaller({ clients: ['dsh-native'], home, dshHome, skipCheck: true });
+      assert.equal(r1.ok, true);
+      const p1 = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+      assert.equal(p1.dependencies['@local/keep-me'], 'link:D:/keep');
+      assert.equal(typeof p1.dependencies['dsh-lceda-carrier'], 'string');
+      assert.ok(p1.dsh.profile.bundles.includes('dsh-lceda-carrier'));
+      assert.ok(fs.existsSync(path.join(profDir, 'node_modules', 'dsh-lceda-carrier', 'index.mjs')));
+
+      await runInstaller({ clients: ['dsh-native'], home, dshHome, skipCheck: true });
+      const p2 = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+      assert.equal(p2.dsh.profile.bundles.filter((b) => b === 'dsh-lceda-carrier').length, 1);
+
+      const ru = await runInstaller({ clients: ['dsh-native'], home, dshHome, uninstall: true });
+      assert.equal(ru.ok, true);
+      const pu = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+      assert.equal(pu.dependencies['dsh-lceda-carrier'], undefined);
+      assert.equal(pu.dsh.profile.bundles.includes('dsh-lceda-carrier'), false);
+      assert.ok(pu.dependencies['@local/keep-me']);
+      assert.ok(!fs.existsSync(path.join(profDir, 'node_modules', 'dsh-lceda-carrier')));
+    });
   } catch (e) {
     failed++;
     console.error('UNEXPECTED ERROR:', e);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
-  console.log(failed ? 'INSTALL SCRIPT UNIT FAILED (' + failed + ')' : 'ALL INSTALL SCRIPT UNIT TESTS PASSED (6)');
+  console.log(failed ? 'INSTALL SCRIPT UNIT FAILED (' + failed + ')' : 'ALL INSTALL SCRIPT UNIT TESTS PASSED (8)');
   process.exit(failed ? 1 : 0);
 })();

@@ -84,6 +84,10 @@ function validateNewFields(p, errs) {
     if (!Array.isArray(p.ports)) errs.push('ports 必须是数组');
     else validatePorts(p.ports, errs);
   }
+  if (p.logicVoltageV !== undefined && !(isFiniteNumber(p.logicVoltageV) && p.logicVoltageV > 0)) errs.push('logicVoltageV 必须是正数（模块 IO 逻辑电平，如 3.3）');
+  if (p.pinRoles !== undefined && !isPlainObject(p.pinRoles)) errs.push('pinRoles 必须是对象 { 信号名: 角色 }（角色如 gnd/power/uart_tx/uart_rx/i2c_sda/i2c_scl/gpio）');
+  if (p.datasheetPins !== undefined && !isPlainObject(p.datasheetPins)) errs.push('datasheetPins 必须是对象 { 脚号: 官方信号名 } 或 { 子件: { 脚号: 官方信号名 } }');
+  if (p.fiveVoltTolerant !== undefined && !(Array.isArray(p.fiveVoltTolerant) && p.fiveVoltTolerant.every((x) => typeof x === 'string'))) errs.push('fiveVoltTolerant 必须是字符串数组（允许直连 5V 的信号名）');
 }
 
 export function validatePackShape(p, file) {

@@ -1,0 +1,54 @@
+{
+  "id": "mpu6050-gy521-6p",
+  "name": "MPU6050 模块插座（6P 排母）",
+  "socket": {
+    "type": "排母 2.54mm",
+    "rows": 1,
+    "pins_per_row": 6,
+    "pitch_mm": 2.54
+  },
+  "module_body_mm": {
+    "length": null,
+    "width": null,
+    "note": "各厂不同：常见15x20或25.4x15.2；插座与身子尺寸无关，摆板时按实物留空位"
+  },
+  "pins_common_order": [
+    "VCC",
+    "GND",
+    "SDA",
+    "SCL",
+    "AD0",
+    "INT"
+  ],
+  "pins_usage": {
+    "minimal": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA"
+    ],
+    "note": "AD0悬空/接地=地址0x68；INT可选中断"
+  },
+  "keepout": {
+    "body_outline": true,
+    "note": "按实物尺寸留空位，固定孔可选"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "method": "用户直接提供 6 针模块引脚顺序",
+    "pending": "未附实物丝印照片复核；接线前确认 1 脚在 VCC 端（顺序错插会烧模块）"
+  },
+  "carrier_silk_pinmap_2026_12_29": {
+    "padNumber_to_name_1_to_6": [
+      "VCC",
+      "GND",
+      "SDA",
+      "SCL",
+      "AD0",
+      "INT"
+    ],
+    "status": "未核实（用户提供顺序，丝印注明 针序待核）",
+    "source": "用户 2026-12-29 对话提供：VCC GND SDA SCL AD0 INT",
+    "note": "只表示每个焊盘号对应的名字；与 8P 版顺序不同，不可混插"
+  }
+}

@@ -118,5 +118,7 @@
         "22": "GND"
       }
     }
-  ]
+  ],
+  "logicVoltageV": 3.3,
+  "logicVoltageNote": "ESP32-S3 的 IO 为 3.3V 逻辑且非 5V 容忍，接 5V 信号网络会被 LOGIC_OVERVOLTAGE 拦截"
 }

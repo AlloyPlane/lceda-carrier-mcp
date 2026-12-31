@@ -115,6 +115,36 @@
 - 第三组任一新字段类型不对
 - `verifiedLevel` 不在枚举内，或 ≥ L2 却没有 `testEvidence`
 - `ports` 不是数组、端口缺 `name`、端口名重复、`type`/`direction` 不在枚举内、`power` 类型缺 `voltage` 或 `maxCurrentA`
+- 第五组字段类型不对（`logicVoltageV` 不是正数、`pinRoles`/`datasheetPins` 不是对象、`fiveVoltTolerant` 不是字符串数组）
+
+---
+
+## 第五组：连线意图核对相关字段（全部可选，但强烈建议填）
+
+一句话：这些字段是给“漏接/接错检查器”看的，让机器知道每个脚是干什么的、模块逻辑电平是多少、官方引脚表长什么样。不填时检查器按信号名规律猜（`GND`→地、`VCC/3V3/5V`→电源、`TX/RX`→串口、`SDA/SCL`→I2C），猜不出就只提醒不阻断。
+
+### 顶层字段
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `pinRoles` | 对象（信号名 → 角色） | 显式指定角色，优先级最高。角色可选：`gnd` `power` `uart_tx` `uart_rx` `i2c_sda` `i2c_scl` `spi_miso` `spi_mosi` `spi_sck` `spi_cs` `enable` `reset` `pwm` `analog` `gpio` `signal`。例：`{ "X1": "uart_tx", "X2": "uart_rx" }`。适合信号名不规律的模块（如 `A0/A1` 实际是 SDA/SCL）。 |
+| `logicVoltageV` | 正数 | 模块 IO 逻辑电平，如 `3.3`。填了才会做 `LOGIC_OVERVOLTAGE`（3.3V 脚接到 5V 网络）检查。 |
+| `fiveVoltTolerant` | 字符串数组 | 允许直连 5V 的信号名白名单，如 `["IO32","IO33"]`。这些脚接 5V 不报超压。 |
+| `datasheetPins` | 对象 | 官方引脚表（脚号 → 官方信号名）。单器件包平铺 `{ "1":"GND", "2":"SDA" }`；多器件包按子件分组 `{ "A": { "1":"GND" }, "B": { "1":"GND" } }`。与 `instances[].pinMap` 不一致时校验报 `PACK_PINMAP_DATASHEET_MISMATCH`。 |
+| `datasheetRef` | 字符串 | 引脚表出处，如 `"官方原理图 p.1"`，只用于报错文案。 |
+
+### 区块包 `ports[]` 的作用
+
+区块包不用填 `pinRoles`：`ports[]` 的 `type`（`power`/`i2c`/`uart`/`spi`/`gpio`…）与 `name` 会自动映射角色。`type:"power"` 且 `voltage:0` 或名字含 `GND` 视为地，其余 `power` 视为电源。
+
+### 连线表侧的配套写法
+
+| 位置 | 字段 | 说明 |
+|---|---|---|
+| 连线表顶层 | `nc: ["主控.5V", "主控.RST"]` | “故意不接”的显式声明，引用格式同 `nets`。被点名的脚不再触发漏接检查，但仍不可出现在任何网络里（否则 `NC_PIN_CONNECTED`）。 |
+| `slots[i]` | `nc: ["RST", "TX"]` | 槽位级相对引用，省掉槽位名前缀。 |
+| `plan.options` | `strictWiring`（默认 `true`） | `false` 时阻断级降为提醒，`ok` 不再受影响。 |
+| `plan.options` | `intentCheck`（默认 `true`） | `false` 时整体关闭本检查。 |
 
 
 ---

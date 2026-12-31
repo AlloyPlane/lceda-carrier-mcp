@@ -225,7 +225,7 @@ test('5. 区块 part.connector 与 partDesc 透传 + 走廊遮挡生效 + schema
   const blockMap = new Map([[mockBlock.id, mockBlock]]);
   const rawBase = {
     projectName: '区块端口透传测试',
-    options: { allowUnverifiedPinout: true },
+    options: { allowUnverifiedPinout: true, strictWiring: false },
     slots: [],
     blocks: [{ id: 'USBC1', pack: mockBlock.id, originMm: [40, 40] }],
     nets: {}

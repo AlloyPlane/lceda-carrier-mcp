@@ -93,7 +93,7 @@ async function main() {
   const pg = await rpc('prompts/get', { name: 'block-board-workflow', arguments: { requirement: '做一个5V转3.3V电源' } });
   record('prompts/get 返回可投递给智能体的文本消息', Boolean(pg.messages && pg.messages[0] && /电源/.test(pg.messages[0].content.text)), pg);
 
-  const shortV = (await callTool('validate_wiring_table', { plan: { projectName: 'SHORT_NETS', slots: [{ id: '主控', pack: 'esp32-s3-devkitc-1-44p' }], nets: { GND: ['主控.GND'] } } })).data;
+  const shortV = (await callTool('validate_wiring_table', { plan: { projectName: 'SHORT_NETS', slots: [{ id: '主控', pack: 'esp32-s3-devkitc-1-44p' }], nc: ['主控.5V', '主控.3V3'], nets: { GND: ['主控.GND'] } } })).data;
   record('nets 对象简写经 MCP validate 通过且 GND 多脚合并', shortV.ok === true && shortV.summary?.netsCount === 1 && shortV.summary?.unconnected?.[0]?.wiredPins === 4, shortV.summary);
 
   const env = (await callTool('check_environment')).data;

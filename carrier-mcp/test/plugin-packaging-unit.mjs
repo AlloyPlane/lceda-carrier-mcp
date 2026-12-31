@@ -55,6 +55,7 @@ function runCase(name, fn) {
         'runtime/cli.mjs',
         'runtime/COMPONENT-GUIDE.md',
         'runtime/DESIGN-RULES.md',
+        'runtime/ROUTING-GUIDE.md',
         'runtime/packs/esp32-s3-devkitc-1-44p.json',
         'runtime/block-packs/lm2596-5v-buck-charger.json'
       ]) assert.ok(names.includes(must), '缺少条目 ' + must);
