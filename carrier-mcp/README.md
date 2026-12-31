@@ -121,6 +121,7 @@
 ## 5. 连线表 JSON 完整规范
 
 > 随包附带 `AGENT-PROMPT.md`：一份已经写好的中文任务提示词模板，直接连同 MCP 和接线图一起发给别的智能体就能用。
+> 随包附带 [`DESIGN-RULES.md`](./DESIGN-RULES.md)：《电路制造与布局规划准则》原创手册——讲清 P0~P7 布局优先级裁决、接口插拔净空走廊、电源换流回路与线宽铺铜、安装孔禁区以及下单前人工检查清单。
 
 最直观的示例（就在 `examples/` 目录）：
 - `wiring-verified-esp32-only.json`：**针序已核实**模块单独成板，不需要开任何放行开关。
@@ -206,6 +207,9 @@
 ```
 
 工作方式与要点（完整区块包规范见 **`block-packs/SCHEMA.md`**）：
+
+> **电路区块按原理复用，插排卡槽整块复用**：插排卡槽（`slots`）机械尺寸与针序固定在模块上，整包直接复用；电路区块（`blocks`）建议先读 `list_block_packs` 返回的 `designGuide`（工作原理、各零件作用、绝不能省的功率底线）再按需裁剪或微调。实例支持 `omitGroups`（只填该包 `removableGroups` 白名单组名整组省支路，如指示灯）和 `partShiftMm:{"零件ref":[dx,dy]}`（单轴 ≤20mm 微调内部零件位置、不改电气连线，仍需看 `layoutChecks` 复核遮挡）。若电压/电流/接口需求超出现成区块能力，按 `designGuide.adaptScenarios` 原理新建派生区块包并用 `blockPacksDirs` 加载（标 `L0-reference` 未实测、核实真实 LCSC 与脚序），不要乱改固定电压芯片或删功率件。边界与原理详见 [`DESIGN-RULES.md`](./DESIGN-RULES.md)“复用哲学”一节及 `block-packs/SCHEMA.md`。
+
 - **区块包格式**：`kind: "circuit-block"`，里面有 `parts`（每个零件的 `ref` 短代号、`lcsc` 立创编号、`deviceUuid`、`pinCount` 脚数、`offsetMm` 摆放偏移）、`internalNets`（内部本来就连在一起的脚组，如 `["U.3","CIN.1"]`）和 `ports`（对外端口 `{name, type, voltage, maxCurrentA, net 或 pins}`）。`type: "power"` 的端口必须填 `voltage` 和正数 `maxCurrentA`。
 - **只连对外端口**：`nets` 里写 `"电源1.OUT_3V3"`，引擎会自动把该端口背后的整组内部脚（芯片输出脚、散热脚、输出电容等）全部带进这个网络，不用你逐个数脚。
 - **内部回路自动连线**：区块里没被任何对外端口引用、但至少有两个脚连在一起的内部组（例如限流电阻和指示灯中间的线），会自动生成 `NINT_<大写哈希>_<序号>` 网络，在原理图和 PCB 上真实连通。注意：嘉立创 EDA 会把网络名统一规范成大写字母，我们的比对也已做不区分大小写兼容。
@@ -216,6 +220,8 @@
   - `ams1117-5v-to-3v3-ind`：AMS1117-3.3 5V转3.3V，带 10uF 输入/输出滤波与 0603 电源指示灯。
   - `lm2596-5v-buck-charger`：LM2596S-5.0 直流降压 5V/2.5A 电源充电模块（外部直流建议 8~16V 进，J1 螺丝端子输入、J2 螺丝端子 5V 输出、J3 USB-A 母座带 DCP 充电识别、红色电源指示灯；含输入 470uF+100nF、33uH/5.5A 屏蔽电感、SS56 续流二极管、220uF 输出电容；等级 `L0-reference`，电源线建议按 1A 以上电流规则加粗后再打板）。
   - `block-packs/_draft/` 下是脚号未核的草稿，不会被加载。
+- **电气核算软提醒 `electricalChecks`（只提醒、不阻断 `ok`）**：校验会按端口 `voltage`/`maxCurrentA`/`voltageRangeV`（建议输入电压窗口）和区块 `thermalModel` 再算一遍，提醒四类：`VOLTAGE_MISMATCH` 电压对不上或接进地线、`CURRENT_BUDGET_EXCEEDED` 用电口电流合计超电源口、`INPUT_WINDOW_EXCEEDED` 输入超出建议窗口、`THERMAL_DISSIPATION` 线性稳压器满载发热 `P=(Vin−Vout)×Iout` 超上限（如 AMS1117 5V→3.3V 走 0.5A 为 0.85W > 0.8W）。结果放在 `electricalChecks`（结构化）和 `warnings`（人话），`options.electricalCheck:false` 可关闭。示例：`examples/wiring-lm2596-slim.json`（省指示灯 + USB 上移 1mm）、`examples/wiring-psu-cascade.json`（LM2596→AMS1117 级联，满载会收到预期的发热提醒，长时建议 0.3A 以内）。
+- **超参数需求用 CLI 派生脚手架**：`node cli.mjs derive-block --from <区块包id> --id <新id>` 复制源包生成草稿到 `block-packs/_draft/`（不会被自动加载），自带 `derivedFrom`、7 条 `deriveChecklist`、`lcscVerified:false`、`L0-reference`；按清单改好并核实 LCSC/脚序后移到自定义目录，用 `blockPacksDirs` 加载校验。详见 [`DESIGN-RULES.md`](./DESIGN-RULES.md) 5.3/5.4 节。
 
 ---
 
@@ -229,17 +235,31 @@
 6. **符号引脚数与封装脚数核对**：原理图放完器件后会数符号引脚数，跟模块包声明的 `pinCount` 不一致直接抛错中止，防止选错封装器件。
 7. **逐焊盘网络回读核对**：转完 PCB 并自动布线后，会把连线表里要求连的每一个焊盘在 PCB 上的实际 `net` 再读回来比对，任何不一致都会写进 `netVerification.mismatches`。
 
+### 6.1 布局与端口净空软提醒（只提醒、不阻断 `ok`）
+
+与上面 7 条“硬拦截”不同，布局好不好、插头插不插得进去属于几何规划问题。`validate_wiring_table` 与 `build_carrier_pcb` 会在返回结果中额外给出：
+
+- **`warnings` 中文提醒文案**：端口前方净空走廊被其它零件盒子遮挡、USB/DC 插座离板边缩得太靠里（超过边距+4mm）、不同零件外接盒重叠 ≥1mm、板面填充率过低导致布局松散等，都会同步写进 `warnings`（代码形如 `PORT_FRONT_BLOCKED`、`PORT_EDGE_SETBACK`、`INSTANCE_BOX_OVERLAP`、`LAYOUT_SPRAWL`）。
+- **`layoutChecks` 结构化数组**：每个元素形如 `{ code, severity: "warn", slotId, subKey?, message, hint? }`，方便智能体按 `code` 精确判断并调整 `originMm` / 间距。
+- **不影响 `ok`**：以上提醒的 `severity` 均为 `"warn"`，**不会把 `ok` 改成 `false`**，也不会在 `build_carrier_pcb` 里阻断建板；针序未核、大电流 `B+/B-` 等安全红线依然照旧硬拦截。
+- **电气核算提醒 `electricalChecks`**：与 `layoutChecks` 并列的另一个数组，管“接上去会不会烧”而不是“插得进插不进”：`VOLTAGE_MISMATCH`（电压对不上/接进地线）、`CURRENT_BUDGET_EXCEEDED`（电流合计超电源口）、`INPUT_WINDOW_EXCEEDED`（输入超出建议窗口 `voltageRangeV`）、`THERMAL_DISSIPATION`（线性稳压器满载发热 `P=(Vin−Vout)×Iout` 超上限）。同样只提醒不阻断 `ok`、同步写 `warnings`，按 `hint` 改接法或降额；`options.electricalCheck:false` 可关闭。
+- **声明方式与开关**：在卡槽包 `instances[]` 或区块包 `parts[]` 里给接口零件加可选对象 `connector`（含 `kind`、`edge`、可选 `plugClearanceMm` / `protrudeMm`）才会做对应接口几何检查；在连线表 `options` 里设 `"portCheck": false` 可关闭这几类几何检查。
+
+> 完整的接口净空尺寸表、`connector` 字段说明、`originMm` 主动摆位建议与电源/安装孔/丝印准则，见 [`./DESIGN-RULES.md`](./DESIGN-RULES.md)。`ok: true` 或 DRC 0 错误都不等于布局合理，正式下单前请对照手册的人工检查清单过一遍。
+
 ---
 
 ## 7. 内置模块包清单与新增自己的卡槽
 
-### 7.1 内置 7 个模块包（`packs/*.json`）
+### 7.1 内置 9 个模块包（`packs/*.json`）
 
 | 模块包 id | 插的模块 | 卡槽结构 | 针序已核实? | 孔数已核实? |
 |---|---|---|---|---|
 | `esp32-s3-devkitc-1-44p` | ESP32-S3 DevKitC-1 44脚（乐鑫官方 v1.1 针序） | 22P 排母 ×2（间距 22.86mm） | 是 | 是 |
 | `mpu6050-gy521-8p` | MPU6050 / GY-521 陀螺仪 | 8P 排母 | 否（网查常见顺序） | 是 |
-| `pca9685-16ch-servo` | PCA9685 16路舵机板控制侧 | 6P 排母（控制侧暂定） | 否（参考 Adafruit 顺序） | 是 |
+| `mpu6050-gy521-6p` | MPU6050 陀螺仪（6针版，无 XDA/XCL） | 6P 排母（VCC,GND,SDA,SCL,AD0,INT） | 否（用户提供的针序，未附丝印照片） | 是 |
+| `pca9685-16ch-servo` | PCA9685 16路舵机板控制侧 | 6P 排母（V+,VCC,SDA,SCL,OE,GND） | 否（用户提供的针序，未附丝印照片） | 是 |
+| `audio-i2s-8p` | 8P 音频模块（I2S 接口，具体芯片型号待补充） | 8P 排母（VCC,GND,LRCLK,BCLK,DIN,WS,SCK,SD） | 否（用户提供的针序，未附丝印照片） | 是 |
 | `bts7960-ctrl-2x4` | BTS7960 驱动板的控制信号转换 | KVCH 5.08mm 2×4 一体端子座（仅 8 根控制线） | 否 | 是 |
 | `audio-ics43434-max98357-10p` | 音频 A 款二合一转换器（ICS43434+MAX98357） | 暂定 1×10 排母 | 否 | 否（默认拦） |
 | `audio-es8311-ns4150b-10p` | 音频 B 款编解码功放转换器（ES8311+NS4150B） | 暂定 1×10 排母 | 否 | 否（默认拦） |
@@ -296,7 +316,7 @@
 
 完整字段说明见 **`packs/SCHEMA.md`**（每个字段的白话含义、必不必填、工具怎么用、哪些情况整包判无效）。贡献流程见 **`community-packs/CONTRIBUTING.md`**。
 
-- **新字段全部可选，旧包一个都不用改**：`packVersion`、`applicableModule`、`datasheetUrl`、`license{hardware, docs}`、`verifiedLevel`、`testEvidence{boardRev, testedAt, reportPath, items}`、`rotationOffset`、`ports[]`。不填不影响现有 7 个包的加载与校验；填了类型不对则整包进 `invalidPackFiles` 并说明原因（宁可拒绝，不静默忽略）。
+- **新字段全部可选，旧包一个都不用改**：`packVersion`、`applicableModule`、`datasheetUrl`、`license{hardware, docs}`、`verifiedLevel`、`testEvidence{boardRev, testedAt, reportPath, items}`、`rotationOffset`、`ports[]`。不填不影响现有 9 个包的加载与校验；填了类型不对则整包进 `invalidPackFiles` 并说明原因（宁可拒绝，不静默忽略）。
 - **验证等级推导一句话（诚实版，不自动冒充实测）**：不填 `verifiedLevel` 的旧卡槽包，即使 `pinoutVerified` 和 `mechanicsVerified` 都为 `true`，也只推导为 `L0-reference` 并标 `source: "derived"`（同时保留 `legacyPinoutVerified` / `legacyMechanicsVerified` 布尔标志供参考）。**推导出来的等级只是换算，不等于实物打板实测**；要声明实测等级（`L2-board-tested` / `L3-pilot-batch`）必须在包 JSON 里显式写 `verifiedLevel` 并附真实 `testEvidence`（实测报告路径、板版本、测试日期、实测项目），否则整包进 `invalidPackFiles`。
 - **卡槽包的 `ports[]` 与电路区块包的区分**：卡槽包（`packs/`）里的可选 `ports[]` 字段目前只做形状校验（端口名重复拒绝、`type: "power"` 缺 `voltage` 或 `maxCurrentA` 报错），不参与插排连线。真正参与集成板连线的是 `block-packs/` 里的**电路区块包**（见 5.4 节）。
 - **`community-packs/` 目录**目前只有说明、模板（`pack-template.json.txt`，故意不用 `.json` 后缀以免被当成真实包加载）与测试报告模板，没有任何真实模块包。工具不会自动扫这个目录；用 `packsDirs` 参数或 `LCEDA_PACKS_DIR` 环境变量指过去即可加载，同名 `id` 覆盖内置包。
@@ -332,6 +352,15 @@
 | `node cli.mjs validate` | 本地校验连线表（含区块展开），**不开嘉立创** | `--plan <文件路径或内联JSON>`（必填）、`--allow-unverified`、`--block-packs-dir` |
 | `node cli.mjs ir` | 输出规范化中间格式 IR（见 `docs/IR-SPEC.md`） | 同 `validate` |
 | `node cli.mjs build` | 真实建板出图（走嘉立创独立无头会话） | `--plan ...`、`--out <截图PNG路径>`、`--exe <lceda-pro.exe路径>`、`--no-route`（不自动布线）、`--keep-session`、`--allow-unverified` |
+| `node cli.mjs derive-block` | 从现有区块包派生新区块包草稿脚手架（要别的电压/更大电流/换接口时用），默认写 `block-packs/_draft/` 不会被自动加载；目标已存在拒绝覆盖 | `--from <源区块包id>`（必填）、`--id <新id>`（必填，小写字母数字连字符，不能重名）、`--name <名称>`、`--silk <丝印>`、`--out <目录>` |
+
+`validate` 的输出除 `ok`/`errors`/`warnings`/`layoutChecks` 外还含 `electricalChecks`（电气核算提醒数组，只提醒不阻断）。两个新示例可直接校验：
+
+```bash
+node cli.mjs validate --plan examples/wiring-lm2596-slim.json --allow-unverified   # 省指示灯 + USB 上移 1mm，electricalChecks 应为空
+node cli.mjs validate --plan examples/wiring-psu-cascade.json --allow-unverified  # LM2596→AMS1117 级联，满载会收到预期的 THERMAL_DISSIPATION 提醒
+node cli.mjs derive-block --from lm2596-5v-buck-charger --id lm2596-12v-buck --name "LM2596 12V降压"   # 生成派生草稿与核对清单
+```
 
 ### 9.2 打包与自测
 
@@ -339,7 +368,7 @@
   在本目录执行 `npm run pack-dist`，会在上一级目录生成 `lceda-carrier-mcp-v1.1.0.zip`。
   对方解压后把 `mcpServers` 里的 `args` 指到解压目录的 `server.mjs` 即可。
 - **轻量自测（不启动嘉立创 EDA，几秒跑完）**：
-  - `npm run test:light`（`node test/light-check.mjs`）：走真实 MCP stdio 验证 7 个工具、3 个 prompts 模板、`nets` 对象简写、7 个内置卡槽包、区块包加载与 31 项字段/安全校验。
+  - `npm run test:light`（`node test/light-check.mjs`）：走真实 MCP stdio 验证 7 个工具、3 个 prompts 模板、`nets` 对象简写、9 个内置卡槽包、区块包加载与 31 项字段/安全校验。
   - 单元与 CLI 测试：`node test/blocks-unit.mjs`、`node test/ir-unit.mjs`、`node test/cli-check.mjs`。
 - **本机端到端自测（真实启动嘉立创，每次只跑一个）**：
   - `npm test`（`node test/run-e2e.mjs`）：纯插排链路 21 项端到端测试（真实建 4 卡槽测试板、自动布线、重开工程核对焊盘网络与中文丝印），新建 `TEST_MCP插排_时间戳` 工程，不碰用户已有工程。默认用 4.1.148 路径，可用 `LCEDA_PRO_EXE` 指定其它 `lceda-pro.exe`。
@@ -354,6 +383,7 @@ MCP 负责“把连线表准确变成有铜线连接的 PCB”，以下事情仍
 - **检查 DRC 与铜皮间距线宽**：自动布线后跑一遍嘉立创 DRC（设计规则检查，检查线宽、间距、短路等是否合规），电流较大的电源网络（如 5V）手动加粗或铺铜。
 - **供电电压匹配**：确认各模块供电电压一致（例如 3.3V 逻辑脚不要误接 5V 信号），必要时外接电源在模块侧独立供电并共地（GND 连在一起）。
 - **卡槽方向**：确认排母/端子座在 PCB 上的正反面（顶层/底层）、插拔方向与外壳空间不冲突。
+- **端口净空、优先级裁决与安装孔避让**：按 [`DESIGN-RULES.md`](./DESIGN-RULES.md) 的 P0~P7 优先级、插头净空走廊与第 6 节下单前 Checklist 逐项核对（尤其注意 USB 母座金属前嘴探出板边需人工微调矩形板框、M3 安装孔需人工添加）。
 
 ---
 

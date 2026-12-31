@@ -9,6 +9,7 @@ const PORT_DIRECTIONS = ['in', 'out', 'bidirectional'];
 const TESTED_LEVELS = new Set(['L2-board-tested', 'L3-pilot-batch']);
 const DESIGNATOR_LETTERS = new Set(['R', 'C', 'U', 'L', 'D', 'Q', 'Y', 'J']); // @内部
 const MAX_SILK_NOTE_CHARS = 12;
+const MAX_PART_SHIFT_MM = 20; // @内部
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isFiniteNumber = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -49,8 +50,216 @@ function checkPinInBlock(pinText, partByRef, at, errs) {
   return parsed.ref + '.' + num;
 }
 
+// Validate optional electrical hints on a block port: voltageRangeV = suggested working voltage window [min, max].
+function validatePortVoltageRange(port, at, errs) { // @内部
+  if (port.voltageRangeV === undefined) return;
+  const vr = port.voltageRangeV;
+  if (!Array.isArray(vr) || vr.length !== 2 || !vr.every(isFiniteNumber)) {
+    errs.push(at + '(' + port.name + ') voltageRangeV 必须是 [min, max] 两个有限数字（该端口建议工作电压窗口，单位伏特）');
+    return;
+  }
+  if (!(vr[0] < vr[1])) errs.push(at + '(' + port.name + ') voltageRangeV 必须 min < max（建议窗口下限要小于上限），收到 [' + vr[0] + ', ' + vr[1] + ']');
+}
+
+// Validate optional top-level thermalModel: linear (LDO heat) or switching (efficiency info only).
+function validateThermalModel(tm, errs) { // @内部
+  if (!isPlainObject(tm)) {
+    errs.push('thermalModel 若存在必须是普通对象 { "kind": "linear", "maxDissipationW": 正数 } 或 { "kind": "switching", "efficiency": 0~1 }');
+    return;
+  }
+  if (tm.kind !== 'linear' && tm.kind !== 'switching') {
+    errs.push('thermalModel.kind 只能是 "linear"（线性稳压器 LDO）或 "switching"（开关电源），收到: ' + JSON.stringify(tm.kind));
+    return;
+  }
+  if (tm.kind === 'linear') {
+    if (!isFiniteNumber(tm.maxDissipationW) || tm.maxDissipationW <= 0) {
+      errs.push('thermalModel.kind 为 "linear" 时必须填正数 maxDissipationW（该封装普通铺铜下能稳妥散掉的最大瓦数）');
+    }
+  } else if (!isFiniteNumber(tm.efficiency) || tm.efficiency <= 0 || tm.efficiency > 1) {
+    errs.push('thermalModel.kind 为 "switching" 时必须填 efficiency（开关电源效率，大于 0 且不超过 1 的数，如 0.8）');
+  }
+}
+
+// Validate optional designGuide metadata (plain-language design rationale for AI consumers).
+function validateDesignGuide(dg, partRefs, errs) { // @内部
+  if (!isPlainObject(dg)) {
+    errs.push('designGuide 若存在必须是普通对象（原理与变通说明书）');
+    return;
+  }
+  for (const field of ['summary', 'principle', 'layoutLogic', 'mixNotes']) {
+    if (dg[field] !== undefined && typeof dg[field] !== 'string') errs.push('designGuide.' + field + ' 若存在必须是字符串');
+  }
+  if (dg.partsWhy !== undefined) {
+    if (!isPlainObject(dg.partsWhy)) {
+      errs.push('designGuide.partsWhy 若存在必须是普通对象（key 为零件 ref，value 为字符串说明）');
+    } else {
+      for (const [ref, text] of Object.entries(dg.partsWhy)) {
+        if (!partRefs.has(ref)) errs.push('designGuide.partsWhy 的 key "' + ref + '" 不是 parts 里存在的零件 ref');
+        if (typeof text !== 'string') errs.push('designGuide.partsWhy.' + ref + ' 必须是字符串');
+      }
+    }
+  }
+  for (const field of ['nonNegotiable', 'flexibleNotes']) {
+    if (dg[field] !== undefined && (!Array.isArray(dg[field]) || !dg[field].every((x) => typeof x === 'string'))) {
+      errs.push('designGuide.' + field + ' 若存在必须是字符串数组');
+    }
+  }
+  if (dg.adaptScenarios !== undefined) {
+    if (!Array.isArray(dg.adaptScenarios)) {
+      errs.push('designGuide.adaptScenarios 若存在必须是数组');
+    } else {
+      for (const [i, item] of dg.adaptScenarios.entries()) {
+        if (!isPlainObject(item) || typeof item.scenario !== 'string' || typeof item.approach !== 'string') {
+          errs.push('designGuide.adaptScenarios[' + i + '] 必须是含字符串 scenario 和 approach 的普通对象');
+        }
+      }
+    }
+  }
+}
+
+// Validate optional removableGroups declarations, including the static port non-empty red line.
+function validateRemovableGroups(rg, partByRef, internalNets, ports, errs) { // @内部
+  if (!isPlainObject(rg)) {
+    errs.push('removableGroups 若存在必须是普通对象（形如 { "组名": { parts: [...], why: "..." } }）');
+    return;
+  }
+  const inetList = Array.isArray(internalNets) ? internalNets : [];
+  const portList = Array.isArray(ports) ? ports : [];
+  for (const [key, group] of Object.entries(rg)) {
+    if (!key || /\s/.test(key) || key.includes('.')) {
+      errs.push('removableGroups 的组名 "' + key + '" 不合法：key 必须是非空字符串且不含空格或点号');
+    }
+    if (!isPlainObject(group)) {
+      errs.push('removableGroups.' + key + ' 的值必须是普通对象');
+      continue;
+    }
+    if (group.why !== undefined && typeof group.why !== 'string') {
+      errs.push('removableGroups.' + key + '.why 若存在必须是字符串');
+    }
+    if (!Array.isArray(group.parts) || !group.parts.length || !group.parts.every((x) => typeof x === 'string')) {
+      errs.push('removableGroups.' + key + '.parts 必须是非空字符串数组（零件 ref 列表）');
+      continue;
+    }
+    const seenRefs = new Set();
+    for (const ref of group.parts) {
+      if (!partByRef.has(ref)) errs.push('removableGroups.' + key + '.parts 引用了不存在的零件 ref "' + ref + '"');
+      if (seenRefs.has(ref)) errs.push('removableGroups.' + key + '.parts 内零件 ref 重复: ' + ref);
+      seenRefs.add(ref);
+    }
+    const omitRefs = new Set(group.parts.filter((ref) => partByRef.has(ref)));
+    for (const port of portList) {
+      if (!isPlainObject(port) || typeof port.name !== 'string') continue;
+      const portPinSet = new Set();
+      if (Array.isArray(port.pins)) for (const p of port.pins) portPinSet.add(String(p));
+      if (typeof port.net === 'string') {
+        const inet = inetList.find((n) => isPlainObject(n) && n.name === port.net);
+        if (inet && Array.isArray(inet.pins)) for (const p of inet.pins) portPinSet.add(String(p));
+      }
+      if (!portPinSet.size) continue;
+      let remain = 0;
+      for (const pinStr of portPinSet) {
+        const parsed = parsePartPin(pinStr);
+        if (!parsed || !omitRefs.has(parsed.ref)) remain++;
+      }
+      if (remain < 1) {
+        errs.push('removableGroups.' + key + ' 不安全：该可裁剪组会把端口 ' + port.name + ' 的引脚删空，不允许声明');
+      }
+    }
+  }
+}
+
+// Apply instance omitGroups and partShiftMm to produce an effective block pack view (bpEff).
+function buildEffectiveBlockPack(rawBp, inst, errors) { // @内部
+  const at = '区块 "' + inst.id + '" ';
+  const removableGroups = isPlainObject(rawBp.removableGroups) ? rawBp.removableGroups : {};
+  const rawParts = Array.isArray(rawBp.parts) ? rawBp.parts : [];
+  const validRefs = new Set(rawParts.map((p) => p.ref));
+  const baseOffsetByRef = new Map();
+  rawParts.forEach((p, i) => baseOffsetByRef.set(p.ref, p.offsetMm || [(i % 3) * 8 - 8, Math.floor(i / 3) * 8]));
+
+  const appliedOmitGroups = [];
+  const omitSet = new Set();
+  if (inst.omitGroups !== undefined) {
+    if (!Array.isArray(inst.omitGroups) || !inst.omitGroups.every((g) => typeof g === 'string')) {
+      errors.push(at + '的 omitGroups 必须是字符串数组（要整组省掉的功能组名列表）');
+    } else {
+      const availableText = Object.entries(removableGroups)
+        .map(([k, g]) => k + '（' + (isPlainObject(g) && typeof g.why === 'string' && g.why ? g.why : '可独立省去的支路') + '）')
+        .join('、');
+      for (const g of inst.omitGroups) {
+        if (!Object.prototype.hasOwnProperty.call(removableGroups, g)) {
+          errors.push(at + '的 omitGroups 包含未知或不可裁剪的组名 "' + g + '"。可用组名：' +
+            (availableText || '（本区块未声明任何可裁剪组）') +
+            '。白话说明：功率回路主件（芯片、电感、续流二极管、输入电容等）不允许裁剪；要改主电路请按 designGuide 原理派生新电路');
+          continue;
+        }
+        if (!appliedOmitGroups.includes(g)) appliedOmitGroups.push(g);
+        const gp = removableGroups[g];
+        if (isPlainObject(gp) && Array.isArray(gp.parts)) {
+          for (const ref of gp.parts) if (typeof ref === 'string') omitSet.add(ref);
+        }
+      }
+    }
+  }
+
+  const appliedPartShiftMm = {};
+  if (inst.partShiftMm !== undefined) {
+    if (!isPlainObject(inst.partShiftMm)) {
+      errors.push(at + '的 partShiftMm 必须是普通对象 { "零件ref": [dx, dy] }（单位 mm，单轴绝对值不超过 20）');
+    } else {
+      for (const [ref, delta] of Object.entries(inst.partShiftMm)) {
+        if (!validRefs.has(ref)) {
+          errors.push(at + '的 partShiftMm 引用了不存在的零件 ref "' + ref + '"，可用零件 ref：' + [...validRefs].join(', '));
+          continue;
+        }
+        if (omitSet.has(ref)) {
+          errors.push(at + '的零件 "' + ref + '" 已被 omitGroups 省掉，已省掉的零件不能再位移（partShiftMm 与 omitGroups 矛盾）');
+          continue;
+        }
+        if (!isVec2(delta) || Math.abs(delta[0]) > MAX_PART_SHIFT_MM || Math.abs(delta[1]) > MAX_PART_SHIFT_MM) {
+          errors.push(at + '的 partShiftMm["' + ref + '"] 值不合法：必须是 [dx, dy] 两个有限数字，且 |dx|、|dy| 都不超过 ' + MAX_PART_SHIFT_MM + 'mm（防止零件乱移飞出板外）');
+          continue;
+        }
+        appliedPartShiftMm[ref] = [delta[0], delta[1]];
+      }
+    }
+  }
+
+  const parts = [];
+  rawParts.forEach((part) => {
+    if (omitSet.has(part.ref)) return;
+    if (Object.prototype.hasOwnProperty.call(appliedPartShiftMm, part.ref)) {
+      const base = baseOffsetByRef.get(part.ref);
+      const [dx, dy] = appliedPartShiftMm[part.ref];
+      parts.push({ ...part, offsetMm: [base[0] + dx, base[1] + dy] });
+    } else {
+      parts.push(part);
+    }
+  });
+
+  const keepPin = (p) => {
+    const parsed = parsePartPin(p);
+    return parsed ? !omitSet.has(parsed.ref) : true;
+  };
+  const internalNets = (Array.isArray(rawBp.internalNets) ? rawBp.internalNets : [])
+    .map((net) => (isPlainObject(net) && Array.isArray(net.pins) ? { ...net, pins: net.pins.filter(keepPin) } : net))
+    .filter((net) => !isPlainObject(net) || !Array.isArray(net.pins) || net.pins.length > 0);
+
+  const ports = (Array.isArray(rawBp.ports) ? rawBp.ports : []).map((port) => {
+    if (!isPlainObject(port) || !Array.isArray(port.pins)) return port;
+    const pins = port.pins.filter(keepPin);
+    if (!pins.length && !port.net) {
+      errors.push(at + '应用 omitGroups 后端口 "' + port.name + '" 的引脚被删空，已阻止展开（防呆）');
+    }
+    return { ...port, pins };
+  });
+
+  const bpEff = { ...rawBp, parts, internalNets, ports };
+  return { bpEff, baseOffsetByRef, appliedOmitGroups, appliedPartShiftMm };
+}
+
 // Strict shape check for a circuit-block pack JSON. Returns { ok, errors }.
-export function validateBlockPackShape(bp, file = '<block>') {
+export function validateBlockPackShape(bp, file = '<block>') { // @接口
   const errs = [];
   if (!isPlainObject(bp)) return { ok: false, errors: ['区块包必须是 JSON 对象'] };
 
@@ -88,6 +297,24 @@ export function validateBlockPackShape(bp, file = '<block>') {
     if (part.sizeMm !== undefined && !isVec2(part.sizeMm)) errs.push(at + '(' + part.ref + ') sizeMm 必须是 [宽, 高] 两个数字');
     if (part.rotation !== undefined && !isFiniteNumber(part.rotation)) errs.push(at + '(' + part.ref + ') rotation 必须是数字');
     if (part.labelSide !== undefined && part.labelSide !== 'top' && part.labelSide !== 'bottom') errs.push(at + '(' + part.ref + ') labelSide 只能是 top 或 bottom');
+    if (part.connector !== undefined) {
+      if (!isPlainObject(part.connector)) {
+        errs.push(at + '(' + part.ref + ') connector 必须是普通对象 { kind, edge, plugClearanceMm, protrudeMm }');
+      } else {
+        if (!['top', 'bottom', 'left', 'right'].includes(part.connector.edge)) {
+          errs.push(at + '(' + part.ref + ') connector.edge 必须是 top/bottom/left/right 之一，收到: ' + JSON.stringify(part.connector.edge));
+        }
+        if (part.connector.kind !== undefined && (typeof part.connector.kind !== 'string' || !part.connector.kind.trim())) {
+          errs.push(at + '(' + part.ref + ') connector.kind 必须是非空字符串');
+        }
+        if (part.connector.plugClearanceMm !== undefined && (!isFiniteNumber(part.connector.plugClearanceMm) || part.connector.plugClearanceMm <= 0)) {
+          errs.push(at + '(' + part.ref + ') connector.plugClearanceMm 必须是有限正数（mm）');
+        }
+        if (part.connector.protrudeMm !== undefined && (!isFiniteNumber(part.connector.protrudeMm) || part.connector.protrudeMm < 0)) {
+          errs.push(at + '(' + part.ref + ') connector.protrudeMm 必须是有限非负数（mm）');
+        }
+      }
+    }
   }
 
   // Validate internal nets and reject a pin appearing in two different internal nets.
@@ -131,6 +358,7 @@ export function validateBlockPackShape(bp, file = '<block>') {
         if (port.voltage === undefined || port.voltage === null) errs.push(at + '(' + port.name + ') 为 power 类型，必须填 voltage（伏特）');
         if (port.maxCurrentA === undefined || !isFiniteNumber(port.maxCurrentA) || port.maxCurrentA <= 0) errs.push(at + '(' + port.name + ') 为 power 类型，必须填正数 maxCurrentA（安培）');
       }
+      validatePortVoltageRange(port, at, errs);
       const hasPins = port.pins !== undefined;
       const hasNet = port.net !== undefined;
       if (!hasPins && !hasNet) errs.push(at + '(' + port.name + ') 必须填 pins 或 net 之一（或两者，取并集）');
@@ -142,6 +370,14 @@ export function validateBlockPackShape(bp, file = '<block>') {
         else for (const p of port.pins) checkPinInBlock(p, partByRef, at + '(' + port.name + ')', errs);
       }
     }
+  }
+
+  const partRefs = new Set(partByRef.keys());
+  if (bp.designGuide !== undefined) validateDesignGuide(bp.designGuide, partRefs, errs);
+  if (bp.removableGroups !== undefined) validateRemovableGroups(bp.removableGroups, partByRef, bp.internalNets, bp.ports, errs);
+  if (bp.thermalModel !== undefined) validateThermalModel(bp.thermalModel, errs);
+  if (bp.deriveChecklist !== undefined && (!Array.isArray(bp.deriveChecklist) || !bp.deriveChecklist.every((x) => typeof x === 'string'))) {
+    errs.push('deriveChecklist 若存在必须是字符串数组（派生草稿的核对清单）');
   }
 
   return { ok: errs.length === 0, errors: errs };
@@ -210,7 +446,7 @@ function normalizeExternalNets(rawNets, errors) {
 
 // Materialize circuit-block instances into ordinary multi-instance slots + virtual packs.
 // Pure function: never touches disk or EDA.
-export function materializeBlockPlan(rawPlan, blockMap) {
+export function materializeBlockPlan(rawPlan, blockMap) { // @接口
   const errors = [];
   const warnings = [];
   if (!isPlainObject(rawPlan)) {
@@ -281,7 +517,9 @@ export function materializeBlockPlan(rawPlan, blockMap) {
   const blockCtx = new Map(); // block instance id -> context for net expansion
 
   rawBlocks.forEach((inst, idx) => {
-    const bp = getBlock(inst.pack);
+    const rawBp = getBlock(inst.pack);
+    const { bpEff, baseOffsetByRef, appliedOmitGroups, appliedPartShiftMm } = buildEffectiveBlockPack(rawBp, inst, errors);
+    const bp = bpEff;
     const vId = 'vblk_' + idx + '_' + shortHash(inst.pack + '@' + inst.id);
     const verifiedLevel = bp.verifiedLevel || 'L0-reference';
     const isTested = TESTED_LEVELS.has(verifiedLevel) && bp.lcscVerified !== false;
@@ -373,15 +611,19 @@ export function materializeBlockPlan(rawPlan, blockMap) {
         libraryUuid: part.libraryUuid || undefined,
         pinCount: part.pinCount,
         sizeMm: part.sizeMm || [Math.max(4, part.pinCount * 1.2), 4],
-        relCenterMm: part.offsetMm || [(i % 3) * 8 - 8, Math.floor(i / 3) * 8],
+        relCenterMm: part.offsetMm || baseOffsetByRef.get(part.ref) || [(i % 3) * 8 - 8, Math.floor(i / 3) * 8],
         rotation: part.rotation || 0,
         labelSide: part.labelSide || 'bottom',
         labelOffsetMm: part.labelOffsetMm !== undefined ? part.labelOffsetMm : 4.5,
-        pinMap
+        pinMap,
+        partDesc: part.partDesc || undefined,
+        connector: part.connector ? { ...part.connector } : undefined
       };
       if (!instObj.lcsc) delete instObj.lcsc;
       if (!instObj.deviceUuid) delete instObj.deviceUuid;
       if (!instObj.libraryUuid) delete instObj.libraryUuid;
+      if (!instObj.partDesc) delete instObj.partDesc;
+      if (!instObj.connector) delete instObj.connector;
       return instObj;
     });
 
@@ -396,7 +638,11 @@ export function materializeBlockPlan(rawPlan, blockMap) {
       instances,
       ...(Object.keys(pinAliases).length ? { pinAliases } : {}),
       isVirtualBlock: true,
-      sourceBlockId: bp.id
+      sourceBlockId: bp.id,
+      // Electrical-check passthrough: effective ports (after omitGroups), thermal model and source pack id.
+      blockPorts: JSON.parse(JSON.stringify(bp.ports)),
+      blockThermal: isPlainObject(rawBp.thermalModel) ? JSON.parse(JSON.stringify(rawBp.thermalModel)) : null,
+      blockSourceId: rawBp.id
     };
     if (isPlainObject(bp.testEvidence)) vp.testEvidence = bp.testEvidence;
     if (silkUnverifiedNote !== null) {
@@ -420,7 +666,12 @@ export function materializeBlockPlan(rawPlan, blockMap) {
       partsCount: bp.parts.length,
       ports: portNameList,
       verifiedLevel,
-      designators
+      designators,
+      designGuide: rawBp.designGuide || null,
+      removableGroups: rawBp.removableGroups || null,
+      thermalModel: rawBp.thermalModel || null,
+      appliedOmitGroups,
+      appliedPartShiftMm
     });
 
     blockCtx.set(inst.id, {

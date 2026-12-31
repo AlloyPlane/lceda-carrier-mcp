@@ -93,7 +93,11 @@ git clone https://github.com/AlloyPlane/lceda-carrier-mcp.git
 
 ## 3. 例子：外部直流 12V 转 5V 电源充电模块
 
-内置正式电路区块 `lm2596-5v-buck-charger` 基于 LM2596S-5.0 固定 5V 降压方案：螺丝端子输入（建议直流 8~16V）、螺丝端子 5V 输出 + USB-A 母座（D+/D- 短接做 DCP 充电识别）+ 红色电源指示灯。单独出一块电源板只需：
+内置正式电路区块 `lm2596-5v-buck-charger` 基于 LM2596S-5.0 固定 5V 降压方案：螺丝端子输入（建议直流 8~16V）、螺丝端子 5V 输出 + USB-A 母座（D+/D- 短接做 DCP 充电识别）+ 红色电源指示灯。
+
+> **复用原则：插排整块复用，电路按原理融会贯通。** 插排卡槽（`slots`）插座尺寸与针序已固定在模块上，整包直接复用；电路区块支持读 `list_block_packs` 返回的 `designGuide` 懂原理与功率底线后，按需用 `omitGroups`（限 `removableGroups` 白名单，如省指示灯支路）裁剪支路、用 `partShiftMm`（单轴 ≤20mm）微调内部布局。超电压/电流能力时按 `designGuide.adaptScenarios` 新建派生区块包并用 `blockPacksDirs` 加载（保持 `L0-reference` 未实测标注），不死搬硬改功率主件。详见 [`carrier-mcp/block-packs/SCHEMA.md`](./carrier-mcp/block-packs/SCHEMA.md) 与 [`carrier-mcp/DESIGN-RULES.md`](./carrier-mcp/DESIGN-RULES.md)。
+
+单独出一块电源板只需：
 
 ```json
 {
@@ -119,7 +123,9 @@ git clone https://github.com/AlloyPlane/lceda-carrier-mcp.git
 node carrier-mcp/cli.mjs build --plan 你的plan文件.json --allow-unverified --out work/psu.png
 ```
 
-命令行子命令一览见 `node carrier-mcp/cli.mjs help`（支持 `help` / `packs` / `validate` / `ir` / `build`）。
+命令行子命令一览见 `node carrier-mcp/cli.mjs help`（支持 `help` / `packs` / `validate` / `ir` / `build` / `derive-block`）。
+
+**电气核算提醒与派生脚手架**：`validate` / `build` 校验时会按端口电压、电流上限、建议输入窗口和区块发热模型再算一遍，把提醒放进 `electricalChecks` 数组（与布局提醒 `layoutChecks` 并列）——电压对不上或接进地线（`VOLTAGE_MISMATCH`）、用电口电流合计超电源口（`CURRENT_BUDGET_EXCEEDED`）、输入超出建议窗口（`INPUT_WINDOW_EXCEEDED`）、线性稳压器满载发热 `P=(Vin−Vout)×Iout` 超上限（`THERMAL_DISSIPATION`，如 AMS1117 5V→3.3V 走 0.5A 约 0.85W）。只提醒不阻断 `ok`，按 `hint` 改接法或降额。需要别的电压/更大电流/不同接口时，用 `node carrier-mcp/cli.mjs derive-block --from <区块包id> --id <新id>` 生成派生草稿脚手架（含 7 条核对清单，放 `block-packs/_draft/` 不会被自动加载），按清单改好并核实 LCSC/脚序后移到自定义目录用 `blockPacksDirs` 加载。现成示例：`carrier-mcp/examples/wiring-lm2596-slim.json`（省指示灯 + USB 上移 1mm）、`carrier-mcp/examples/wiring-psu-cascade.json`（LM2596 12V→5V 再接 AMS1117 5V→3.3V 级联，满载会收到预期的发热提醒，长时建议 0.3A 以内）。
 
 ---
 
@@ -128,7 +134,7 @@ node carrier-mcp/cli.mjs build --plan 你的plan文件.json --allow-unverified -
 | 路径 | 内容 |
 | --- | --- |
 | `carrier-mcp/` | MCP 服务（`server.mjs`）、命令行（`cli.mjs`）与核心引擎（`lib/`） |
-| `carrier-mcp/packs/` | 7 个插排卡槽模块包（ESP32-S3 44 脚开发板、MPU6050、PCA9685、BTS7960、音频 Codec/功放等） |
+| `carrier-mcp/packs/` | 9 个插排卡槽模块包（ESP32-S3 44 脚开发板、MPU6050、PCA9685、BTS7960、音频 Codec/功放等） |
 | `carrier-mcp/block-packs/` | 电路区块包：`ams1117-5v-to-3v3-ind`（5V 转 3.3V）、`lm2596-5v-buck-charger`（12V 转 5V/2.5A 带 USB 口），附完整格式规范 `SCHEMA.md` |
 | `carrier-mcp/community-packs/` | 社区模块包提交规范、模板与贡献指南 |
 | `carrier-mcp/examples/` | 可直接参考或改用的连线表示例与 MCP 配置示例 |
@@ -144,6 +150,7 @@ node carrier-mcp/cli.mjs build --plan 你的plan文件.json --allow-unverified -
   - `L0-reference`（**参考图未实测**）：按官方参考电路和器件库画好、在电脑里核对过网络连接，但**还没打 PCB 板通电验证**。目前内置的两个电路区块都属于这一级，板上会印“参考图未实测”。
   - `L1` 引脚/接线核对级、`L2` 打板实测级、`L3` 小批量验证级：分别代表针序经过实物核对、打板通电测过、小批量使用验证过（详见 `carrier-mcp/README.md` 与社区包规范）。
 - **自动布线 ≠ 可以直接下单**：工具会核对“焊盘网络名”是否一致，但大电流走线宽度、电容正负极、二极管方向、芯片散热、接口插拔空间仍需人工检查并跑一遍嘉立创 DRC（设计规则检查，查线间距、短路等）。
+- **布局与端口净空检查（只提醒、不阻断 `ok`）**：`validate_wiring_table` 和 `build_carrier_pcb` 会在 `warnings` 中同步返回端口前方遮挡（如 USB/端子正前方摆了其它器件）、贴边缩进过深、零件盒子重叠或布局松散等提醒（同时给出结构化数组 `layoutChecks`），这些几何提醒只提醒不阻断 `ok`（针序未核、大电流 B+/B- 等安全红线仍照旧硬拦截）。另有一组电气核算提醒放在 `electricalChecks`（电压不匹配/电流超预算/输入超窗口/线性稳压发热），同样只提醒不阻断，看到就按 `hint` 改接法或降额。详细的 P0~P7 优先级裁决、插拔净空走廊尺寸与摆位字段约定见 [`carrier-mcp/DESIGN-RULES.md`](./carrier-mcp/DESIGN-RULES.md)。
 - **不碰你的工作现场**：默认只开独立的隐藏会话干活，干完销毁会话，不修改你正打开的工程；测试脚本也只新建带 `TEST_` 前缀的新工程。
 
 ---
@@ -152,6 +159,7 @@ node carrier-mcp/cli.mjs build --plan 你的plan文件.json --allow-unverified -
 
 - **详细使用手册、连线表完整字段规范、7 个工具说明与踩坑记录**：[`carrier-mcp/README.md`](./carrier-mcp/README.md)
 - **给 AI 看的标准操作手册（AGENT-PROMPT）**：[`carrier-mcp/AGENT-PROMPT.md`](./carrier-mcp/AGENT-PROMPT.md)
+- **电路制造与布局规划准则（优先级裁决、端口净空、电源布线、下单清单）**：[`carrier-mcp/DESIGN-RULES.md`](./carrier-mcp/DESIGN-RULES.md)
 - **电路区块包 JSON 规范**：[`carrier-mcp/block-packs/SCHEMA.md`](./carrier-mcp/block-packs/SCHEMA.md)
 - **社区贡献指南**：[`carrier-mcp/community-packs/CONTRIBUTING.md`](./carrier-mcp/community-packs/CONTRIBUTING.md)
 

@@ -1,0 +1,25 @@
+{
+  "_comment": "LM2596 5V 降压区块“瘦身”示例：用 omitGroups 省掉电源指示灯（R1+DLED），用 partShiftMm 把 USB-A 母座 JUSB 往上挪 1mm（[0,-1]，单位 mm；y 向下为正，所以 -1 是向上）。只改“省不省、挪哪里”，不改电气接线，DC_IN/5V_OUT/GND 三个端口照常可接。区块为 L0 参考图未实测，所以打开 allowUnverifiedPinout 放行；pinLabels:false 关掉脚名丝印，boardMarginMm:12 让板框外扩 12mm。预期校验 ok:true 且 electricalChecks（电气核算提醒）为空。",
+  "_comment2": "可用区块包的 removableGroups 白名单（如 led-indicator、usb-port）和可位移零件 ref 以 list_block_packs / node cli.mjs packs 返回为准。",
+  "projectName": "示例_LM2596省指示灯并上移USB",
+  "description": "LM2596 5V 电源区块省掉指示灯支路，并把 USB-A 口上移 1mm 贴近板边。外部直流从 DC_IN 进，5V 从 5V_OUT 出，GND 共地。区块未实测（L0-reference），板上会印“参考图未实测”丝印。",
+  "options": {
+    "allowUnverifiedPinout": true,
+    "pinLabels": false,
+    "boardMarginMm": 12
+  },
+  "blocks": [
+    {
+      "id": "电源块",
+      "pack": "lm2596-5v-buck-charger",
+      "omitGroups": ["led-indicator"],
+      "partShiftMm": { "JUSB": [0, -1] },
+      "originMm": [0, 0]
+    }
+  ],
+  "nets": {
+    "DC_IN": ["电源块.DC_IN"],
+    "5V_OUT": ["电源块.5V_OUT"],
+    "GND": ["电源块.GND"]
+  }
+}

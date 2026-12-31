@@ -138,8 +138,9 @@ test('6. issues 结构化 code 与 path 覆盖各类典型错误', () => {
     { plan: { projectName: 'X', options: { allowUnverifiedPinout: true }, slots: [espSlot], nets: { N1: ['主控.IO7'], N2: ['主控.IO7'] } }, code: 'PIN_IN_MULTIPLE_NETS', path: 'nets[1].pins[0]' },
     { plan: { projectName: 'X', options: { allowUnverifiedPinout: true }, slots: [{ id: '电机', pack: 'bts7960-ctrl-2x4' }], nets: { 'B+': ['电机.1'] } }, code: 'HIGH_CURRENT_FORBIDDEN' },
     { plan: { projectName: 'X', slots: [{ id: '陀螺仪', pack: 'mpu6050-gy521-8p' }] }, code: 'PINOUT_UNVERIFIED' },
-    { plan: { projectName: 'X', options: { allowUnverifiedPinout: true }, slots: [{ id: '音频', pack: 'audio-ics43434-max98357-10p' }] }, code: 'MECHANICS_UNVERIFIED' }
+    { plan: { projectName: 'X', options: { allowUnverifiedPinout: true }, slots: [{ id: '音频', pack: 'synthetic-mech-unverified-pack' }] }, code: 'MECHANICS_UNVERIFIED' }
   ];
+  byId.set('synthetic-mech-unverified-pack', { ...byId.get('mpu6050-gy521-8p'), id: 'synthetic-mech-unverified-pack', pinoutVerified: true, mechanicsVerified: false }); // @内部 用合成包测机械未核实，避免依赖会被核实的真实卡槽包
   for (const c of cases) {
     const v = validateWiringTable(c.plan, byId);
     assert.equal(v.ok, false);

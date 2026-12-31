@@ -1,0 +1,22 @@
+{
+  "_comment": "双电源级联示例：LM2596 区块把 12V 降到 5V，AMS1117 区块再把 5V 线性降到 3.3V。两个区块共用一根 5V_OUT 网络（电源块.5V_OUT 与 3V3块.VIN 同网）实现级联，GND 必须共地。两个区块用 originMm 分开摆（LM2596 包络约 62×45mm 放 [0,0]，AMS1117 放 [75,0]），避免外框重叠。",
+  "_comment2": "电气核算预期提醒（electricalChecks，只提醒不阻断 ok）：AMS1117 是线性稳压器（LDO，靠把多余电压变成热量来稳压），满载 0.5A 时发热 P=(Vin−Vout)×Iout=(5−3.3)×0.5=0.85W，超过区块 thermalModel 的 maxDissipationW 0.8W，所以会收到一条 THERMAL_DISSIPATION 提醒——这是预期演示，不是接错。长时间使用建议把 3.3V 侧负载控制在 0.3A 以内（此时约 0.51W），或改用开关降压方案。",
+  "_comment3": "options.electricalCheck:false 可关闭电气核算；两个区块都是 L0 参考图未实测，需 allowUnverifiedPinout 放行。",
+  "projectName": "示例_LM2596与AMS1117电源级联_L0未实测",
+  "description": "12V 直流进 LM2596 降压出 5V，5V 再进 AMS1117 线性稳压出 3.3V。满载 0.5A 会收到线性稳压器发热（THERMAL_DISSIPATION）预期提醒，长时建议 3.3V 侧 0.3A 以内。",
+  "options": {
+    "allowUnverifiedPinout": true,
+    "autoRoute": false,
+    "silk": true
+  },
+  "blocks": [
+    { "id": "电源块", "pack": "lm2596-5v-buck-charger", "originMm": [0, 0] },
+    { "id": "3V3块", "pack": "ams1117-5v-to-3v3-ind", "originMm": [75, 0] }
+  ],
+  "nets": {
+    "DC_IN": ["电源块.DC_IN"],
+    "5V_OUT": ["电源块.5V_OUT", "3V3块.VIN"],
+    "3V3_OUT": ["3V3块.OUT_3V3"],
+    "GND": ["电源块.GND", "3V3块.GND"]
+  }
+}

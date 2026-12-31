@@ -18,6 +18,7 @@
     "carrier-mcp/examples/",
     "carrier-mcp/README.md",
     "carrier-mcp/AGENT-PROMPT.md",
+    "carrier-mcp/DESIGN-RULES.md",
     "README.md",
     "LICENSE"
   ],

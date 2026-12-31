@@ -3,12 +3,13 @@
   "id": "lm2596-5v-buck-charger",
   "name": "LM2596S-5.0 直流降压5V电源/充电模块（螺丝端子+USB-A+指示灯）",
   "silkTitle": "LM2596-5V",
-  "description": "LM2596S-5.0 固定5V降压电路：外部直流 8~16V（标称12V）输入→5V/2.5A 稳压输出，带输入 2P 螺丝端子、输出 2P 螺丝端子、USB-A 母座（D+/D- 短接做 DCP 充电识别）和 5V 红色指示灯。拓扑与 LM2596 数据手册第1页固定输出典型电路一致（输入 470uF/50V 低ESR电解+100nF高频旁路，33uH/5.5A 磁胶屏蔽电感，续流二极管 SS56 5A/60V 肖特基，输出 220uF/35V ESR约0.1Ω 铝电解，FB 接电感后输出端，ON/OFF 接地常开）。器件编号与脚序已在嘉立创4.1.148系统库核对；未打板实测（L0-reference），不可直接当作已验证产品下单。",
+  "description": "LM2596S-5.0 固定5V降压电路：外部直流 8~16V（标称12V）输入→5V/2.5A 稳压输出，带输入 2P 螺丝端子、输出 2P 螺丝端子、USB-A 母座（D+/D- 短接做 DCP 充电识别）和 5V 红色指示灯。拓扑与 LM2596 数据手册第1页固定输出典型电路一致（输入 470uF/50V 低ESR电解+100nF高频旁路，33uH/5.5A 磁胶屏蔽电感，续流二极管 SS56 5A/60V 肖特基，输出 220uF/35V ESR约0.1Ω 铝电解，FB 接电感后输出端，ON/OFF 接地常开）。内部按左端子进、右端子出、顶部 USB-A 紧凑排布，功率主干从左到右短直，高频旁路与续流二极管贴紧芯片，铝电解置于远离芯片散热区的冷侧。器件编号与脚序已在嘉立创4.1.148系统库核对；未打板实测（L0-reference），不可直接当作已验证产品下单。",
   "verifiedLevel": "L0-reference",
   "lcscVerified": true,
   "unverifiedNote": "参考图未实测",
-  "sizeMm": [72, 50],
-  "footprintNotes": "JIN(1脚=DC正极输入,2脚=GND)、JOUT(1脚=5V正输出,2脚=GND)；JUSB为USB-A 90度弯插母座(1=VCC,2=D-,3=D+,4=GND,5/6=外壳GND)，插口朝板上方边缘；LM2596的TO-263-5封装第6脚为散热背板(内部GND)。",
+  "sizeMm": [62, 45],
+  "thermalModel": { "kind": "switching", "efficiency": 0.8 },
+  "footprintNotes": "JIN(1脚=DC正极输入,2脚=GND)置于左侧板边、开口朝左，左侧留12mm接线净空；JOUT(1脚=5V正输出,2脚=GND)置于右侧板边、开口朝右，右侧留12mm接线净空；JUSB为USB-A 90度弯插母座(1=VCC,2=D-,3=D+,4=GND,5/6=外壳GND)，置于上侧板边、插口朝上，上方留15mm插拔净空（protrudeMm 0.8仅为壳体探出板边的提示记录；引擎自动板框为外扩边距的矩形，不会自动开USB壳体缺口，下单前须人工核对板框/外壳开孔）。LM2596的TO-263-5封装第6脚为散热背板(内部GND)。内部布局：CIN_HF紧贴U左侧输入侧（盒边间隙3mm），CIN靠近JIN冷侧且离U盒边5.5mm；DFW贴U右侧（盒边间隙2.5mm）、L1紧挨DFW下方与U右侧（间隙2.5mm），COUT在L1与JOUT之间靠近JOUT；R1/DLED在下方安静区远离SW节点。区块不自动生成M3安装孔，需固定时请人工核对补孔。",
   "parts": [
     {
       "ref": "U",
@@ -16,10 +17,10 @@
       "lcsc": "C116713",
       "deviceUuid": "273911ae8dc241db95928de332ae251e",
       "pinCount": 6,
-      "offsetMm": [-11, 0],
+      "offsetMm": [-2, 7.5],
       "sizeMm": [20, 13],
       "labelSide": "bottom",
-      "labelOffsetMm": 5
+      "labelOffsetMm": 4.5
     },
     {
       "ref": "JIN",
@@ -27,10 +28,15 @@
       "lcsc": "C474881",
       "deviceUuid": "41ddecaaf01b4c1aa92ec4bfe22149b7",
       "pinCount": 2,
-      "offsetMm": [-28, 2],
+      "offsetMm": [-23, -10.5],
       "sizeMm": [12, 10],
       "labelSide": "top",
-      "labelOffsetMm": 5.5
+      "labelOffsetMm": 5.5,
+      "connector": {
+        "kind": "terminal",
+        "edge": "left",
+        "plugClearanceMm": 12
+      }
     },
     {
       "ref": "JOUT",
@@ -38,10 +44,15 @@
       "lcsc": "C474881",
       "deviceUuid": "41ddecaaf01b4c1aa92ec4bfe22149b7",
       "pinCount": 2,
-      "offsetMm": [32, 6],
+      "offsetMm": [23, -11.5],
       "sizeMm": [12, 10],
       "labelSide": "top",
-      "labelOffsetMm": 5.5
+      "labelOffsetMm": 5.5,
+      "connector": {
+        "kind": "terminal",
+        "edge": "right",
+        "plugClearanceMm": 12
+      }
     },
     {
       "ref": "JUSB",
@@ -49,10 +60,16 @@
       "lcsc": "C53207141",
       "deviceUuid": "72601cba5c544e3ca73060c8e40f8b8a",
       "pinCount": 6,
-      "offsetMm": [24, -16],
+      "offsetMm": [-2.5, -11],
       "sizeMm": [17, 19],
-      "labelSide": "bottom",
-      "labelOffsetMm": 4
+      "labelSide": "top",
+      "labelOffsetMm": 4,
+      "connector": {
+        "kind": "usb-a",
+        "edge": "top",
+        "plugClearanceMm": 15,
+        "protrudeMm": 0.8
+      }
     },
     {
       "ref": "CIN",
@@ -60,10 +77,10 @@
       "lcsc": "C48970409",
       "deviceUuid": "5f842cd25db641d0ba3794ea2883c435",
       "pinCount": 2,
-      "offsetMm": [-27, 15],
+      "offsetMm": [-23.25, 2.75],
       "sizeMm": [11.5, 11.5],
       "labelSide": "bottom",
-      "labelOffsetMm": 6
+      "labelOffsetMm": 5
     },
     {
       "ref": "CIN_HF",
@@ -71,10 +88,10 @@
       "lcsc": "C138340",
       "deviceUuid": "0304e5b4ca604354909c6d389557e6fa",
       "pinCount": 2,
-      "offsetMm": [-18, 11],
+      "offsetMm": [-17.25, 13],
       "sizeMm": [4.5, 4],
       "labelSide": "bottom",
-      "labelOffsetMm": 4.5
+      "labelOffsetMm": 4
     },
     {
       "ref": "L1",
@@ -82,7 +99,7 @@
       "lcsc": "C54570617",
       "deviceUuid": "7c9e6b5411b141d285e9eb5a3c28adea",
       "pinCount": 2,
-      "offsetMm": [12, 6],
+      "offsetMm": [17, 14],
       "sizeMm": [13, 12],
       "labelSide": "bottom",
       "labelOffsetMm": 4.5
@@ -93,10 +110,10 @@
       "lcsc": "C55125883",
       "deviceUuid": "8a34bd81994e4374b52dcfb0c2e6ec1e",
       "pinCount": 2,
-      "offsetMm": [3.5, -4],
+      "offsetMm": [14, 3.25],
       "sizeMm": [7, 4.5],
       "labelSide": "top",
-      "labelOffsetMm": 4.5
+      "labelOffsetMm": 4
     },
     {
       "ref": "COUT",
@@ -104,7 +121,7 @@
       "lcsc": "C49332886",
       "deviceUuid": "dd9df8b87a574f40bf823232b501971e",
       "pinCount": 2,
-      "offsetMm": [29, 19],
+      "offsetMm": [24, 0.5],
       "sizeMm": [8, 8],
       "labelSide": "bottom",
       "labelOffsetMm": 4.5
@@ -115,10 +132,10 @@
       "lcsc": "C17513",
       "deviceUuid": "bb42a40a4c514c729b3c2928e464ad80",
       "pinCount": 2,
-      "offsetMm": [3, 22],
+      "offsetMm": [-7.5, 18.5],
       "sizeMm": [4.5, 4],
       "labelSide": "bottom",
-      "labelOffsetMm": 4.5
+      "labelOffsetMm": 4
     },
     {
       "ref": "DLED",
@@ -126,23 +143,84 @@
       "lcsc": "C965799",
       "deviceUuid": "522b742b8a174d0d839a231cbfc2c535",
       "pinCount": 2,
-      "offsetMm": [10, 22],
+      "offsetMm": [-0.5, 18.5],
       "sizeMm": [4, 4],
       "labelSide": "bottom",
-      "labelOffsetMm": 4.5
+      "labelOffsetMm": 4
     }
   ],
   "internalNets": [
-    { "name": "IN_NODE", "pins": ["U.1", "CIN.1", "CIN_HF.1", "JIN.1"] },
-    { "name": "SW_NODE", "pins": ["U.2", "DFW.1", "L1.1"] },
-    { "name": "OUT_NODE", "pins": ["U.4", "L1.2", "COUT.1", "R1.1", "JOUT.1", "JUSB.1"] },
-    { "name": "GND_NODE", "pins": ["U.3", "U.5", "U.6", "CIN.2", "CIN_HF.2", "DFW.2", "COUT.2", "DLED.1", "JIN.2", "JOUT.2", "JUSB.4", "JUSB.5", "JUSB.6"] },
-    { "name": "LED_NODE", "pins": ["R1.2", "DLED.2"] },
-    { "name": "USB_DCP_NODE", "pins": ["JUSB.2", "JUSB.3"] }
+    { "name": "IN_NODE", "pins": [ "U.1", "CIN.1", "CIN_HF.1", "JIN.1" ] },
+    { "name": "SW_NODE", "pins": [ "U.2", "DFW.1", "L1.1" ] },
+    { "name": "OUT_NODE", "pins": [ "U.4", "L1.2", "COUT.1", "R1.1", "JOUT.1", "JUSB.1" ] },
+    { "name": "GND_NODE", "pins": [ "U.3", "U.5", "U.6", "CIN.2", "CIN_HF.2", "DFW.2", "COUT.2", "DLED.1", "JIN.2", "JOUT.2", "JUSB.4", "JUSB.5", "JUSB.6" ] },
+    { "name": "LED_NODE", "pins": [ "R1.2", "DLED.2" ] },
+    { "name": "USB_DCP_NODE", "pins": [ "JUSB.2", "JUSB.3" ] }
   ],
   "ports": [
-    { "name": "DC_IN", "type": "power", "direction": "in", "voltage": 12, "maxCurrentA": 2.5, "net": "IN_NODE" },
+    { "name": "DC_IN", "type": "power", "direction": "in", "voltage": 12, "maxCurrentA": 2.5, "net": "IN_NODE", "voltageRangeV": [8, 16] },
     { "name": "5V_OUT", "type": "power", "direction": "out", "voltage": 5, "maxCurrentA": 2.5, "net": "OUT_NODE" },
     { "name": "GND", "type": "power", "direction": "bidirectional", "voltage": 0, "maxCurrentA": 2.5, "net": "GND_NODE" }
-  ]
+  ],
+  "removableGroups": {
+    "led-indicator": {
+      "parts": ["R1", "DLED"],
+      "why": "不用电源指示灯时可整组省掉（R1 限流电阻 + DLED 红灯），不影响 5V 主输出电压和带载能力"
+    },
+    "usb-port": {
+      "parts": ["JUSB"],
+      "why": "不需要 USB-A 充电口时可整组省掉 JUSB，其 D+/D- 短接网络（USB_DCP_NODE，DCP=专用充电口识别方式）也一并消失；螺丝端子 JOUT 和 DC_IN 输出照常可用"
+    }
+  },
+  "designGuide": {
+    "summary": "非同步降压型开关电源（Buck：把较高直流电压像快速开关水龙头一样“斩波”切开，再用线圈和电容平均成较低的平稳直流）：8~16V 直流进，稳出 5V，带螺丝端子、USB-A 充电口和指示灯。",
+    "principle": "主芯片 U（LM2596S-5.0 固定 5V 版）内部的开关管以约 150kHz（每秒通断约 15 万次）的速度自动开合。开关合上时，电流走 JIN → U 的 VIN(1脚) → U 内部开关管 → SW 开关节点（芯片 2 脚 Output，就是开关输出点）→ 电感 L1 → 输出端；开关断开时，电感像转起来的飞轮不肯让电流立刻停住，这时续流二极管 DFW（给电感电流接力提供回路、防止电压尖峰击穿的二极管）导通接力，让电流继续流过 L1 到负载。CIN_HF（100nF 陶瓷电容）负责开关通断那一瞬间的高频脉冲电流，CIN（470uF 电解电容）稳住输入电压不塌，COUT（220uF 低 ESR 电容，ESR 即电容内部等效串联电阻，越低越不容易发热）把输出纹波（电压小幅抖动）抹平。芯片 4 脚 FB（反馈脚：芯片用来“偷看”输出电压、自动调节开关占空比的输入）直接接电感后的 5V 输出 OUT_NODE——因为固定 5V 版的分压电阻已经做在芯片内部，5 脚 ON/OFF 接地表示一直开机，3 脚与 6 脚散热背板都是 GND。",
+    "partsWhy": {
+      "U": "核心降压开关芯片 LM2596S-5.0（TO-263-5 封装，内部开关频率约 150kHz，反馈分压已固化）。绝不能省；换了型号就要重核电压版本、脚序和反馈接法。",
+      "JIN": "外部直流输入螺丝端子（1脚正、2脚GND），把 8~16V 电源引进来。想从别的电路直接走线供电可省，但得另有可靠输入接点。",
+      "JOUT": "5V 输出螺丝端子（1脚5V+、2脚GND），大功率负载（最大约 2.5A 设计值）主要从这里取电。不用端子输出可省，但 USB 口只能走 1.5A。",
+      "JUSB": "USB-A 90度弯插母座，给手机/小设备充电（厂家标称 1.5A），2/3 脚（D-/D+ 数据线）短接做 DCP 充电识别，让充电设备知道可以正常取电。不用 USB 口可用 omitGroups 省掉。",
+      "CIN": "470uF/50V 输入铝电解电容：稳住输入电压、吃掉输入线来的低频波动。删了输入电压容易塌陷抖动、开关工作不稳。",
+      "CIN_HF": "100nF/50V 0805 陶瓷电容：专门应付开关动作瞬间的高频大电流脉冲（像就在芯片嘴边放一杯水，随喝随有，不用跑远处大水库接水）。绝不可省，且必须紧贴 U 的 VIN 与 GND。",
+      "L1": "33uH 功率电感（额定 5.5A）：降压电路的储能飞轮，开关断开时靠它维持输出电流不断。不能省，也不能换普通小电流绕线电感。",
+      "DFW": "SS56 肖特基续流二极管（5A/60V，1脚阴极接 SW，2脚阳极接 GND）：开关断开瞬间给电感电流铺一条回路。没有它或方向装反，SW 点会拉出高压尖峰直接打坏芯片内部开关管。",
+      "COUT": "220uF/35V 输出低 ESR 电解电容（ESR 约 0.1Ω）：把斩波后的脉动电压熨平成干净 5V，并应付负载突然加大时的瞬时电流。不能省。",
+      "R1": "1kΩ 指示灯限流电阻：限制流过 LED 的电流（5V 下约几 mA），保护 LED 不被烧坏。和 DLED 一起省不影响主电路。",
+      "DLED": "红色 LED 电源指示灯：上电亮灯表示 5V 有输出，纯提示作用。可和 R1 一起用 led-indicator 组省掉。"
+    },
+    "nonNegotiable": [
+      "DFW 续流二极管绝不能省，也绝不能用 1N4007 这类普通慢恢复二极管代替：150kHz 高速开关下慢二极管反向恢复（关断时内部残留电荷倒灌）很慢，会剧烈发热直接烧管甚至带坏芯片。必须用肖特基二极管（如 SS56），且额定电流、耐压要留足余量（本包 5A/60V）。",
+      "CIN_HF（100nF 陶瓷高频电容）不能省且必须紧贴 U 的 VIN/GND 引脚：开关通断瞬间电流猛涨猛降的那一圈路径叫换流回路（高频脉冲电流打转的圈），这个圈面积越小，杂散电感拉出的电压尖峰和电磁干扰就越小。",
+      "SW 节点（U.2、DFW.1、L1.1 连接点）铜皮面积要小、连线要短：它是 150kHz 高速跳变的噪声源头，铜皮越大越像天线向外辐射干扰；但通往它的回路必须短而粗。",
+      "电感 L1 不能换成普通小电流绕线电感或信号电感：额定电流和饱和电流（电感磁芯被大电流“灌满”、失去电感量骤增电流的临界点）必须够大，本包额定 5.5A 适配 2.5A 输出。",
+      "输入直流电压建议控制在 8~16V（标称 12V）：太低了芯片内部开关压差不够稳不住 5V（LM2596 通常需要比输出高至少 1.5~2V 以上）；太高会加大芯片发热和耐压风险。绝对不要超过芯片 40V 极限并留足降额（实际最高工作值只用到额定耐压的一部分）。",
+      "本区块 verifiedLevel 为 L0-reference（参考电路未实测），虽然器件编号已在嘉立创库核对，但打板前必须人工复核原理图、封装脚序和散热条件，不能当已验证产品直接量产。"
+    ],
+    "flexibleNotes": [
+      "不需要 USB-A 充电口时用 omitGroups:[\"usb-port\"] 整组省掉 JUSB；不需要电源指示灯时用 omitGroups:[\"led-indicator\"] 整组省掉 R1+DLED。两者可同时省，5V 输出照常从 JOUT 和 5V_OUT 端口出。",
+      "USB-A 母座 JUSB 厂家标称电流只有 1.5A，别拿它当 2.5A 口用；2.5A 负载请走螺丝端子 JOUT。即便走 JOUT，整板长时间跑 2.5A 也要给 LM2596S 留足散热铺铜并检查走线铜宽。",
+      "输入电压越高、负载电流越大，芯片发热越厉害：粗略热耗约 (1 - 效率) × 输出功率，LM2596 非同步方案效率约 75%~85%（比如输出 12.5W 时约有 2~4W 变成热散在芯片和二极管上）。散热不良时必须降低持续电流或输入电压。",
+      "想挪位置可以用 partShiftMm（单轴平移不超过 ±20mm，只改坐标不改接线）：挪 JUSB/JOUT/JIN 等接口时要保证开口方向走廊没被挡住；挪 CIN_HF、DFW 时千万别把它们拉离 U 的 VIN/GND 或 SW 节点太远，否则 SW 高频换流回路变大、尖峰噪声变差。"
+    ],
+    "adaptScenarios": [
+      {
+        "scenario": "用户想要 3.3V 输出（或其它非 5V 电压）",
+        "approach": "本包 U 是 LM2596S-5.0 固定 5V 版，内部反馈分压电阻已经固化在芯片里，不能只改电容，更不能在 FB 脚（4脚，目前直连输出）外面硬串电阻来改电压！要改成 3.3V 有两条路：① 换成 LM2596S-3.3 固定 3.3V 版，FB 仍然直连输出；② 换成 LM2596S-ADJ 可调版，按芯片数据手册公式 Vout = 1.23V × (1 + R上/R下) 新加外部反馈分压电阻（并核对 ADJ 版本 FB 脚参考电压确为 1.23V、反馈脚位置）。做法：新建一个派生区块包 JSON 放到自定义目录，通过 blockPacksDirs（或 loadBlockPacks 的 extraDirs）加载，所有新芯片和新电阻的立创 LCSC 编号、封装脚序都重新查真实库核实（不编造编号），verifiedLevel 保持 L0-reference 并保留未实测提醒。"
+      },
+      {
+        "scenario": "需要更大持续输出电流（例如 5A 持续供电）",
+        "approach": "LM2596 标称开关电流上限约 3A，本区块按 2.5A 设计，硬超只会过热保护或烧片，绝不是换个大电容就能解决的。按原理应该换更高电流等级的 Buck 降压控制器方案（或外扩功率 MOS 管的同步/非同步降压方案），重新选耐流足够的电感、肖特基/MOS、输入输出电容并重新设计散热与铜宽。新建派生区块包 JSON，用 blockPacksDirs 加载，重新核实全部功率件的 LCSC 与封装脚序，保持 L0-reference 未实测标注。"
+      },
+      {
+        "scenario": "只需要直流端子输出，不需要 USB 充电口，或不需要指示灯（或两者都不要）",
+        "approach": "不用新建区块包！直接在连线表该区块实例上写 omitGroups:[\"usb-port\"] 或 omitGroups:[\"led-indicator\"]（或两个都写），引擎会自动移除对应零件、清理内部网络和端口映射，不会留下悬空连线。"
+      },
+      {
+        "scenario": "想把 USB-A 口换成 USB-C 口，或换成 DC 圆头插口",
+        "approach": "不能直接拿 USB-C 母座的 VBUS 脚替换 USB-A 的 5V 脚完事：USB-C 的 CC 脚（配置通道脚，相当于插头与插座之间“自报需求、协商供电”的暗号脚）必须各接一颗 5.1kΩ 下拉电阻到 GND，标准 5V 充电器/移动电源才会向 VBUS 放出 5V。若换 DC 圆头座，要确认插头内正外负、孔径（常见 5.5×2.1mm 或 5.5×2.5mm）以及额定电流。新建派生区块包 JSON，重新核实新连接器真实 LCSC 编号、封装脚序和外壳固定孔，放自定义目录用 blockPacksDirs 加载，保持 L0-reference 标注。"
+      }
+    ],
+    "layoutLogic": "当前摆位按“电流从左往右直流到底”设计：左侧 JIN 端子与 CIN 进电 → CIN_HF 紧贴 U 左侧输入脚旁（盒边间隙约 3mm）→ U 在中心 → DFW 贴 U 右侧（SW 回路最短）→ L1 紧挨 DFW → COUT 在 L1 与 JOUT 之间平滑输出 → 右侧 JOUT 端子出 5V。JUSB 朝上并留 15mm 插拔走廊、前嘴探出板边（protrudeMm 0.8 仅为记录提示，自动板框不会切 USB 缺口，下单前必须人工核对板框与外壳开孔）。R1/DLED 放在下侧安静区，远离 SW 噪声源。微调布局要守住：CIN_HF 不远离 U、DFW 不远离 U.2、SW 回路面积不拉大；其它零件别挪到 JIN（左 12mm）、JOUT（右 12mm）、JUSB（上 15mm）正前方插拔走廊里——引擎 layoutChecks 会检查 PORT_FRONT_BLOCKED（接口前方被挡）等项并给出 warnings 提醒（不阻断 ok），挪完务必看提醒。",
+    "mixNotes": "和 ESP32-S3 等开发板插排混拼时，第一件事是先把双方 GND 连在一起（不共地电压信号就没共同参考，像两个人各站不同楼层比身高）。本区块 5V_OUT 接开发板 5V/VIN 脚可以，但要小心和开发板自身 USB 口同时供电形成“5V 对顶”（两个电源互相顶牛倒灌电流）：同时插 USB 调试又接外部 5V 时，必要时断掉其中一路 5V，或加防反灌二极管/理想二极管电路。开发板的 3.3V 逻辑 IO 绝不能接到 12V 输入线或 5V 功率线上（ESP32 IO 不耐 5V，更不耐 12V）。大电流回流走粗铜/铺铜地，MCU 小信号地规划好回流路径，别把继电器/电机的大电流地尖峰串进 MCU 地线。"
+  }
 }

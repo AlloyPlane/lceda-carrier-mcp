@@ -35,6 +35,14 @@ const USAGE = {
         '--out <截图PNG路径>', '--exe <lceda-pro.exe路径>', '--no-route', '--keep-session'
       ],
       example: 'node cli.mjs build --plan examples/wiring-verified-esp32-only.json --out work/out.png'
+    },
+    'derive-block': {
+      desc: '从现有电路区块包派生一份新区块包草稿脚手架（改电压/电流/接口时用；草稿默认写到 block-packs/_draft/ 不会被自动加载，须核实 LCSC 与脚序后移到自定义目录再 --block-packs-dir 加载）',
+      options: [
+        '--from <源区块包id>（必填）', '--id <新区块id>（必填，不能与内置 id 重名）', '--name <名称>（可选）',
+        '--silk <丝印标题>（可选）', '--out <输出目录>（可选，默认 block-packs/_draft/）', '--block-packs-dir <目录>（查源包时可加）'
+      ],
+      example: 'node cli.mjs derive-block --from lm2596-5v-buck-charger --id lm2596-12v-buck --name "LM2596 12V降压"'
     }
   }
 };
@@ -52,6 +60,10 @@ function parseArgv(argv) {
     '--plan': { key: 'plan' },
     '--out': { key: 'out' },
     '--exe': { key: 'exe' },
+    '--from': { key: 'from' },
+    '--id': { key: 'id' },
+    '--name': { key: 'name' },
+    '--silk': { key: 'silk' },
     '--allow-unverified': { key: 'allowUnverified', bool: true },
     '--no-route': { key: 'noRoute', bool: true },
     '--keep-session': { key: 'keepSession', bool: true },
@@ -201,6 +213,8 @@ async function runValidate(flags) {
     stage: 'validate',
     errors: v.errors || [],
     warnings: [...ex.blockWarnings, ...(v.warnings || [])],
+    layoutChecks: v.layoutChecks || [],
+    electricalChecks: v.electricalChecks || [], // @接口 电气核算提醒（电压匹配/电流预算/输入窗口/线性稳压发热），只提醒不阻断 ok
     issues: v.issues || [],
     summary: v.summary || {},
     blockSummary: ex.blockSummary
@@ -259,6 +273,107 @@ async function runBuild(flags) {
   return { code: result.ok === true ? 0 : 1, result };
 }
 
+const DERIVE_BLOCK_ID_RE = /^[a-z0-9][a-z0-9-]*$/; // @内部 新区块 id 只允许小写字母、数字和连字符（与内置 id 风格一致）
+const DEFAULT_DERIVE_OUT_DIR = path.join(PKG_ROOT, 'block-packs', '_draft'); // @内部 草稿默认目录：loadBlockPacks 只扫顶层，_draft 子目录永远不会被自动加载
+const DERIVE_CHECKLIST = [ // @接口 派生草稿核对清单（写进新区块包 deriveChecklist，白话提醒按步骤核实）
+  '① 按源区块包 designGuide.adaptScenarios 的思路和数据手册改芯片型号/反馈电阻/电容耐压，不要硬改固定电压芯片的输出。',
+  '② 每个改动的零件都重新在立创商城核实真实 LCSC 编号（立创商城元器件编号），查不到就保留 TODO_FILL_REAL_LCSC 占位，绝不编造。',
+  '③ 按数据手册核对每个新零件的封装脚序与 pinCount，并逐脚核对 internalNets 里的脚号。',
+  '④ 改 name/silkTitle/description，用一句白话说明这次派生相对源区块改了什么。',
+  '⑤ 按新方案更新 ports 的 voltage/maxCurrentA/voltageRangeV（建议输入电压窗口）和 thermalModel（linear 填 maxDissipationW 或 switching 填 efficiency）。',
+  '⑥ 改好后把文件移出自定义目录（不要留在 _draft），用 --block-packs-dir 或 MCP 的 blockPacksDirs 加载后跑 validate 看 electricalChecks。',
+  '⑦ 保持 verifiedLevel:"L0-reference" 未实测标注并保留 unverifiedNote，打板实测后再升等级并补 testEvidence。'
+]; // @接口
+
+function runDeriveBlock(flags) {
+  if (!flags.from) throw new Error('请提供 --from <源区块包id>');
+  if (!flags.id) throw new Error('请提供 --id <新区块id>');
+  if (typeof flags.id !== 'string' || !DERIVE_BLOCK_ID_RE.test(flags.id)) {
+    return { code: 1, result: { ok: false, cmd: 'derive-block', error: '新区块 id "' + flags.id + '" 格式不合法：只能用小写字母、数字和连字符，且以字母或数字开头（如 lm2596-12v-buck）' } };
+  }
+  if (flags.from === flags.id) {
+    return { code: 1, result: { ok: false, cmd: 'derive-block', error: '--id 不能与 --from 相同（' + flags.id + '），请给派生区块起一个新 id' } };
+  }
+  if (!hasLibModule('blocks.mjs')) {
+    return { code: 1, result: { ok: false, cmd: 'derive-block', error: '功能区块模块 lib/blocks.mjs 尚未就位，无法派生区块包' } };
+  }
+  return loadBlockPacksAsync(splitDirs(flags.blockPacksDirs)).then((blockPacks) => finishDeriveBlock(flags, blockPacks));
+} // @接口 derive-block 子命令：复制源区块包为派生草稿（改 id/name/silk，标 L0 未核实，附核对清单，拒绝覆盖）
+
+async function loadBlockPacksAsync(dirs) { // @内部
+  const { loadBlockPacks } = await import('./lib/blocks.mjs');
+  return loadBlockPacks(dirs);
+} // @内部
+
+function finishDeriveBlock(flags, blockPacks) { // @接口
+  const src = blockPacks.byId.get(flags.from);
+  if (!src) {
+    const ids = [...blockPacks.byId.keys()].sort();
+    return {
+      code: 1,
+      result: {
+        ok: false,
+        cmd: 'derive-block',
+        error: '找不到源区块包 "' + flags.from + '"。可用区块包 id：' + (ids.length ? ids.join(', ') : '（一个都没有）'),
+        availableIds: ids
+      }
+    };
+  }
+  if (blockPacks.byId.has(flags.id)) {
+    return { code: 1, result: { ok: false, cmd: 'derive-block', error: '新区块 id "' + flags.id + '" 已存在（内置或已加载目录里有同名包），请换一个 --id' } };
+  }
+
+  const outDir = flags.out ? path.resolve(String(flags.out)) : DEFAULT_DERIVE_OUT_DIR;
+  const outFile = path.join(outDir, flags.id + '.json');
+  if (fs.existsSync(outFile)) {
+    return {
+      code: 1,
+      result: { ok: false, cmd: 'derive-block', outFile, error: '目标文件已存在，拒绝覆盖：' + outFile + '。请换一个 --id，或手动删掉旧文件后再跑' }
+    };
+  }
+
+  const stripInternal = (obj) => {
+    const copy = JSON.parse(JSON.stringify(obj));
+    for (const k of Object.keys(copy)) if (k.startsWith('__')) delete copy[k];
+    return copy;
+  };
+  const draft = stripInternal(src);
+  draft.id = flags.id;
+  draft.name = flags.name ? String(flags.name) : String(src.name || src.id) + '（派生）';
+  draft.silkTitle = flags.silk ? String(flags.silk) : flags.id;
+  draft.verifiedLevel = 'L0-reference';
+  draft.lcscVerified = false;
+  draft.unverifiedNote = '派生草稿未核实';
+  delete draft.testEvidence;
+  draft.derivedFrom = src.id;
+  draft.deriveChecklist = [...DERIVE_CHECKLIST];
+  draft.description = '[派生草稿] 本区块由 "' + src.id + '" 派生而来，尚未核实。' + (draft.description ? ' 原说明：' + draft.description : '');
+
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(outFile, JSON.stringify(draft, null, 2), 'utf8');
+
+  const cliRel = path.relative(process.cwd(), path.join(PKG_ROOT, 'cli.mjs')).replace(/\\/g, '/') || 'cli.mjs';
+  const loadHint = 'node ' + cliRel + ' validate --plan <连线表> --block-packs-dir "' + outDir + '" --allow-unverified';
+  return {
+    code: 0,
+    result: {
+      ok: true,
+      cmd: 'derive-block',
+      sourceId: src.id,
+      outFile,
+      checklist: draft.deriveChecklist,
+      nextSteps: [
+        '打开 ' + outFile + '，按 checklist 逐条改器件型号/反馈电阻/电容耐压、ports 的 voltage/maxCurrentA/voltageRangeV 与 thermalModel。',
+        '每个改动的零件去立创商城核实真实 LCSC 编号、按数据手册核对封装脚序与 pinCount，查不到的保留 TODO_FILL_REAL_LCSC 占位，绝不编造。',
+        '改好后把文件移到一个自定义目录（不要留在 _draft，它不会被自动加载），再用 --block-packs-dir 或 MCP 的 blockPacksDirs 指向该目录加载，例如：' + loadHint,
+        '跑 validate 时看 electricalChecks（电压匹配/电流预算/输入窗口/线性稳压发热）和 layoutChecks，有提醒先改接法或降额，不要硬接。',
+        '保持 verifiedLevel:"L0-reference" 与 unverifiedNote，打板实测后再升等级并补 testEvidence。'
+      ],
+      note: '草稿写在 _draft 或指定目录时不会被自动扫描加载；文件已标记 derivedFrom/lcscVerified:false/verifiedLevel:L0-reference，核实前不可下单。'
+    }
+  };
+}
+
 async function main() {
   const { positional, flags } = parseArgv(process.argv.slice(2));
   const cmd = positional[0] || (flags.help ? 'help' : null);
@@ -270,8 +385,9 @@ async function main() {
     case 'validate': return await runValidate(flags);
     case 'ir': return await runIr(flags);
     case 'build': return await runBuild(flags);
+    case 'derive-block': return await runDeriveBlock(flags);
     default:
-      throw new Error('未知子命令: ' + cmd + '（可用子命令：help, packs, validate, ir, build）');
+      throw new Error('未知子命令: ' + cmd + '（可用子命令：help, packs, validate, ir, build, derive-block）');
   }
 }
 

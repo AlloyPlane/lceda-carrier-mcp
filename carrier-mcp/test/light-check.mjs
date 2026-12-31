@@ -168,7 +168,10 @@ async function main() {
   record('_comment 字段不会报错（下划线开头被容忍）', validatePackShape({ ...base, _comment: 'x' }, 't').length === 0);
   record('deriveVerifiedLevel 纯函数：declared 优先于旧字段', deriveVerifiedLevel({ verifiedLevel: 'L1-simulated', pinoutVerified: true, mechanicsVerified: true }).level === 'L1-simulated');
   record('deriveVerifiedLevel 纯函数：mechanics=true,pinout=false → L0', deriveVerifiedLevel({ pinoutVerified: false, mechanicsVerified: true }).level === 'L0-reference');
-  record('内置 packs/ 7 个 JSON 未被改动（文件数=7，无 _verified 写回）', fs.readdirSync(path.join(PKG_ROOT, 'packs')).filter((f) => f.endsWith('.json')).length === 7);
+  const builtinPackFiles = fs.readdirSync(path.join(PKG_ROOT, 'packs')).filter((f) => f.endsWith('.json'));
+  const builtinLoaded = loadPacks();
+  const writtenBack = builtinPackFiles.filter((f) => fs.readFileSync(path.join(PKG_ROOT, 'packs', f), 'utf8').includes('"_verified"'));
+  record('内置 packs/ 的 JSON 全部能加载且未被改动（文件数=加载数，无 _verified 写回）', builtinPackFiles.length === builtinLoaded.list.length && builtinLoaded.invalidFiles.length === 0 && writtenBack.length === 0, { files: builtinPackFiles.length, loaded: builtinLoaded.list.length, invalid: builtinLoaded.invalidFiles.map((x) => x.file), writtenBack }); // @内部 按实际文件数对比，避免新增卡槽包时硬编码数量误报
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 
